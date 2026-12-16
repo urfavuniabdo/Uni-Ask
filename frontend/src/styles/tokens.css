@@ -1,0 +1,150 @@
+/* ═══════════════════════════════════════════════════════════
+   UniAsk — “Evergreen & Limestone” design system
+   Deep evergreen / teal primary, warm limestone canvas,
+   copper accent, charcoal ink, IBM Plex Sans Arabic.
+   Light + dark themes. No purple anywhere.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --brand: #0e6b5c;
+  --brand-dark: #0a5045;
+  --brand-light: #c9e2dc;
+  --brand-soft: #eaf4f1;
+  --brand-500: #178575;
+  --brand-rgb: 14, 107, 92;
+  --brand-grad: linear-gradient(135deg, #0b564b 0%, #0e6b5c 55%, #178575 100%);
+  --accent: #c06b3e;
+  --accent-soft: #fbf0e7;
+  --accent-dark: #9c532c;
+
+  --ink: #172320;
+  --ink-2: #3f4f4b;
+  --muted: #6e7d78;
+  --line: #e2ddd2;
+  --line-2: #eeeae1;
+  --bg: #f4f1ea;
+  --surface: #fffdf9;
+  --surface-2: #faf7f1;
+  --surface-3: #f0ece3;
+  --input-bg: #fffdf9;
+  --input-border: #d5cfc2;
+
+  --glass: rgba(255, 253, 249, 0.9);
+  --glass-border: rgba(226, 221, 210, 0.9);
+  --sidebar-bg: #12352f;
+  --sidebar-ink: #e8f0ed;
+  --sidebar-muted: #8fa8a1;
+
+  --green: #0f7a5a;
+  --green-soft: #e7f5ef;
+  --amber: #b87314;
+  --amber-soft: #fdf3e2;
+  --red: #b83a3a;
+  --red-soft: #fbeceb;
+  --purple: #3d6b82;
+  --purple-soft: #eaf1f5;
+  --teal: #0e6b5c;
+  --teal-soft: #e6f3f0;
+  --pink: #a34d63;
+  --pink-soft: #f9ecef;
+  --gray-soft: #f0ede6;
+
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(23, 35, 32, 0.04);
+  --shadow: 0 10px 30px -18px rgba(23, 35, 32, 0.28);
+  --shadow-lg: 0 24px 60px -24px rgba(23, 35, 32, 0.35);
+  --shadow-blue: 0 4px 18px -12px rgba(23, 35, 32, 0.16);
+  --shadow-pill: 0 8px 18px -8px rgba(14, 107, 92, 0.42);
+
+  --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --topbar-h: 64px;
+
+  --gradient-page: #f4f1ea;
+  --wave-1: #e6efe9;
+  --wave-2: #f0e6da;
+  --wave-3: #e8f1ee;
+
+  --kpi-blue-bg: #e9f3f1;
+  --kpi-blue-fg: #0e5b50;
+  --kpi-green-bg: #eaf5ec;
+  --kpi-green-fg: #226b45;
+  --kpi-amber-bg: #fbf1e1;
+  --kpi-amber-fg: #9a6414;
+  --kpi-purple-bg: #eaf1f5;
+  --kpi-purple-fg: #345e74;
+  --kpi-red-bg: #fbecea;
+  --kpi-red-fg: #a53a36;
+  --kpi-teal-bg: #e6f4f1;
+  --kpi-teal-fg: #0c6355;
+}
+
+[data-theme='dark'] {
+  --brand: #38a894;
+  --brand-dark: #7fd2c2;
+  --brand-light: #1e3d38;
+  --brand-soft: #162f2b;
+  --brand-500: #45b8a3;
+  --brand-rgb: 56, 168, 148;
+  --brand-grad: linear-gradient(135deg, #0c5a4e 0%, #11806f 55%, #1a9a86 100%);
+  --accent: #e09566;
+  --accent-soft: #2e231a;
+  --accent-dark: #f0b58e;
+
+  --ink: #eef3f1;
+  --ink-2: #c9d6d2;
+  --muted: #93a59f;
+  --line: #2a3a36;
+  --line-2: #21302c;
+  --bg: #0c1412;
+  --surface: #131e1b;
+  --surface-2: #101917;
+  --surface-3: #1c2a26;
+  --input-bg: #101917;
+  --input-border: #32443f;
+
+  --glass: rgba(19, 30, 27, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --sidebar-bg: #0b2924;
+  --sidebar-ink: #e8f0ed;
+  --sidebar-muted: #88a39c;
+
+  --green: #4fc08d;
+  --green-soft: #102f24;
+  --amber: #e3b25f;
+  --amber-soft: #33260f;
+  --red: #ef7f7f;
+  --red-soft: #3a1a1a;
+  --purple: #8fb8cc;
+  --purple-soft: #172a33;
+  --teal: #4fc5b2;
+  --teal-soft: #0e2d28;
+  --pink: #e399ab;
+  --pink-soft: #331b22;
+  --gray-soft: #1e2b28;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --shadow-blue: 0 4px 18px -12px rgba(0, 0, 0, 0.4);
+  --shadow-pill: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+
+  --gradient-page: #0c1412;
+
+  --kpi-blue-bg: #122c28;
+  --kpi-blue-fg: #8ed8cb;
+  --kpi-green-bg: #132d22;
+  --kpi-green-fg: #8fd7ae;
+  --kpi-amber-bg: #30260f;
+  --kpi-amber-fg: #efc47c;
+  --kpi-purple-bg: #152a33;
+  --kpi-purple-fg: #a7cfe2;
+  --kpi-red-bg: #321b1a;
+  --kpi-red-fg: #f0a3a0;
+  --kpi-teal-bg: #0f2f2a;
+  --kpi-teal-fg: #7dd6c6;
+  color-scheme: dark;
+}

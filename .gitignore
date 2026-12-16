@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+dist/
+node_modules/
+*.tsbuildinfo
+wwwroot/
+
+# Runtime data (uploads, logs, databases)
+logs/
+*.log
+App_Data/
+uploads/
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets and tools
+.env
+.env.*
+!.env.example
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.cloud-attachments/
+.freebuff/
+.tmp-*

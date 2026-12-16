@@ -1,0 +1,11 @@
+namespace UniAsk.Application.Abstractions;
+
+/// <summary>Per-request tenant and caller context, resolved from the authenticated principal and X-Company-Id header.</summary>
+public interface ITenantContext
+{
+    Guid? CompanyId { get; set; }
+    Guid? UserId { get; set; }
+    string? UserName { get; set; }
+    bool IsSuperAdmin { get; set; }
+    string? IpAddress { get; set; }
+}
