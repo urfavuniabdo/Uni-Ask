@@ -1,0 +1,11 @@
+[Unit]
+Description=Check UniAsk repository for new commits every 30 seconds
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=30s
+AccuracySec=5s
+Unit=uniask-updater.service
+
+[Install]
+WantedBy=timers.target

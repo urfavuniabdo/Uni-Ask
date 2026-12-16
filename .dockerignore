@@ -1,0 +1,15 @@
+.git
+.gitignore
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/App_Data
+**/logs
+*.log
+*.db
+.cloud-attachments
+.freebuff
+database
+documentation
+README.md

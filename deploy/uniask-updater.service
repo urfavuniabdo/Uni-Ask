@@ -1,0 +1,10 @@
+[Unit]
+Description=UniAsk auto-update from GitHub (pull + rebuild)
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/uniask
+ExecStart=/opt/uniask/deploy/auto-update.sh
+TimeoutStartSec=1800

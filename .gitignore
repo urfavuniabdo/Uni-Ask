@@ -27,3 +27,4 @@ uploads/
 .cloud-attachments/
 .freebuff/
 .tmp-*
+.deployed-rev
