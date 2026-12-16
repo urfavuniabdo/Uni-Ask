@@ -51,6 +51,14 @@ services:
     depends_on:
       - app
 
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: uniask-tunnel
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://proxy:80"]
+    depends_on:
+      - proxy
+
 volumes:
   uniask_sql_data:
   uniask_storage:
