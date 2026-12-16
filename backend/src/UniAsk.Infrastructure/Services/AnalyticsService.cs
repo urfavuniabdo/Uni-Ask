@@ -35,7 +35,7 @@ public class AnalyticsService
         public Guid FormQuestionId; public Guid QuestionVersionId; public string Title = ""; public QuestionType Type; public int? ScaleMin; public int? ScaleMax;
         public string FormTitle = ""; public Guid FormId; public Guid? PrimaryCategoryId; public List<Guid> CategoryIds = new();
     }
-    private sealed class CategoryInfo { public Guid Id; public string Name = ""; public Guid? ParentId; public string Color = "#0e6b5c"; public decimal Weight = 1m; }
+    private sealed class CategoryInfo { public Guid Id; public string Name = ""; public Guid? ParentId; public string Color = "#2563eb"; public decimal Weight = 1m; }
 
     private sealed class FactSet
     {

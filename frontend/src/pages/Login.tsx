@@ -49,7 +49,7 @@ export default function Login() {
           <div><ShieldCheck size={17} /><b>عزل كامل للبيانات</b><span>صلاحيات دقيقة لكل شركة وإدارة ودور.</span></div>
           <div><CheckCircle2 size={17} /><b>روابط مشاركة آمنة</b><span>استبيانات عامة ومحاولة واحدة لكل مشارك.</span></div>
         </div>
-        <div className="auth-showcase-foot"><span className="live-dot" /> نظام يعمل بكفاءة · <span dir="ltr">UniAsk Enterprise v1.0</span></div>
+
       </section>
 
       <section className="auth-panel">

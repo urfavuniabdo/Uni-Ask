@@ -9,7 +9,7 @@ public class Category : BaseEntity, ITenantEntity
     public List<Category> Children { get; set; } = new();
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public string Color { get; set; } = "#0e6b5c";
+    public string Color { get; set; } = "#2563eb";
     public string? Icon { get; set; }
     /// <summary>Analytical importance multiplier (1.0 = normal).</summary>
     public decimal Weight { get; set; } = 1m;

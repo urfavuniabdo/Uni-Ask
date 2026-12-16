@@ -5,7 +5,7 @@ import { useAuth } from '../state/AuthContext';
 import { Alert, Badge, ConfirmModal, EmptyState, Field, Modal, PageHeader, SkeletonRows, Switch, Tabs, useToast } from '../components/ui';
 import type { CategoryDto, DepartmentDto } from '../types';
 
-const COLORS = ['#0e6b5c', '#c06b3e', '#3d7f8f', '#b08a3e', '#a34d63', '#2f7d63', '#8a6f4d', '#4d6b82', '#6b7f5e'];
+const COLORS = ['#2563eb', '#f97316', '#3d7f8f', '#b08a3e', '#a34d63', '#2f7d63', '#8a6f4d', '#4d6b82', '#6b7f5e'];
 
 export default function Categories() {
   const toast = useToast();
@@ -19,7 +19,7 @@ export default function Categories() {
 
   const [catModal, setCatModal] = useState(false);
   const [catEdit, setCatEdit] = useState<CategoryDto | null>(null);
-  const [catForm, setCatForm] = useState({ name: '', description: '', parentId: '', color: '#0e6b5c', icon: '', weight: '1', sortOrder: '0', isActive: true, customFieldsJson: '' });
+  const [catForm, setCatForm] = useState({ name: '', description: '', parentId: '', color: '#2563eb', icon: '', weight: '1', sortOrder: '0', isActive: true, customFieldsJson: '' });
   const [catDel, setCatDel] = useState<CategoryDto | null>(null);
 
   const [depModal, setDepModal] = useState(false);
@@ -44,12 +44,12 @@ export default function Categories() {
 
   const openCatCreate = (parentId?: string) => {
     setCatEdit(null);
-    setCatForm({ name: '', description: '', parentId: parentId || '', color: parentId ? '#c06b3e' : '#0e6b5c', icon: '', weight: '1', sortOrder: '0', isActive: true, customFieldsJson: '' });
+    setCatForm({ name: '', description: '', parentId: parentId || '', color: parentId ? '#f97316' : '#2563eb', icon: '', weight: '1', sortOrder: '0', isActive: true, customFieldsJson: '' });
     setCatModal(true);
   };
   const openCatEdit = (c: CategoryDto) => {
     setCatEdit(c);
-    setCatForm({ name: c.name, description: c.description || '', parentId: c.parentId || '', color: c.color || '#0e6b5c', icon: c.icon || '', weight: String(c.weight), sortOrder: String(c.sortOrder), isActive: c.isActive, customFieldsJson: c.customFieldsJson || '' });
+    setCatForm({ name: c.name, description: c.description || '', parentId: c.parentId || '', color: c.color || '#2563eb', icon: c.icon || '', weight: String(c.weight), sortOrder: String(c.sortOrder), isActive: c.isActive, customFieldsJson: c.customFieldsJson || '' });
     setCatModal(true);
   };
   const saveCat = async () => {

@@ -152,7 +152,7 @@ public class FormService
         var v = new FormVersion
         {
             CompanyId = form.CompanyId, FormId = form.Id, VersionNumber = number, Title = form.Title, Description = form.Description,
-            PrimaryColor = company?.PrimaryColor ?? "#0e6b5c", SecondaryColor = company?.SecondaryColor ?? "#c06b3e",
+            PrimaryColor = company?.PrimaryColor ?? "#2563eb", SecondaryColor = company?.SecondaryColor ?? "#f97316",
             AllowAnonymous = form.Type == FormType.Survey, OneQuestionPerPage = true, ShowProgress = true, ShowQuestionNumbers = true,
             ShowCountdown = true, AllowBackwardNavigation = true, AllowReview = true, AllowResume = true, AutoSubmitOnTimeout = true,
             AllowPartialScoring = true, AllowAnswerEditing = true,
@@ -164,7 +164,7 @@ public class FormService
             v.ShowCountdown = true;
             v.PassingPercentage = 50;
             v.PerformanceLevels.Add(new PerformanceLevel { FormVersionId = v.Id, Name = "ممتاز", MinPercentage = 85, MaxPercentage = 100, Color = "#16a34a", Order = 1 });
-            v.PerformanceLevels.Add(new PerformanceLevel { FormVersionId = v.Id, Name = "جيد جدًا", MinPercentage = 70, MaxPercentage = 84.99m, Color = "#0e6b5c", Order = 2 });
+            v.PerformanceLevels.Add(new PerformanceLevel { FormVersionId = v.Id, Name = "جيد جدًا", MinPercentage = 70, MaxPercentage = 84.99m, Color = "#2563eb", Order = 2 });
             v.PerformanceLevels.Add(new PerformanceLevel { FormVersionId = v.Id, Name = "مقبول", MinPercentage = 50, MaxPercentage = 69.99m, Color = "#d97706", Order = 3 });
             v.PerformanceLevels.Add(new PerformanceLevel { FormVersionId = v.Id, Name = "ضعيف", MinPercentage = 0, MaxPercentage = 49.99m, Color = "#dc2626", Order = 4 });
             v.ParticipantFields.Add(new FormParticipantField { FormVersionId = v.Id, FieldKey = StandardParticipantFields.FullName, Label = "الاسم الكامل", Mode = FieldMode.Required, Order = 1 });
@@ -345,8 +345,8 @@ public class FormService
         // Scalar settings
         target.Title = title; target.Description = req.Description; target.CoverImageUrl = req.CoverImageUrl; target.LogoUrl = req.LogoUrl;
         target.Theme = string.IsNullOrWhiteSpace(req.Theme) ? "default" : req.Theme;
-        target.PrimaryColor = string.IsNullOrWhiteSpace(req.PrimaryColor) ? "#0e6b5c" : req.PrimaryColor;
-        target.SecondaryColor = string.IsNullOrWhiteSpace(req.SecondaryColor) ? "#c06b3e" : req.SecondaryColor;
+        target.PrimaryColor = string.IsNullOrWhiteSpace(req.PrimaryColor) ? "#2563eb" : req.PrimaryColor;
+        target.SecondaryColor = string.IsNullOrWhiteSpace(req.SecondaryColor) ? "#f97316" : req.SecondaryColor;
         target.BackgroundStyle = string.IsNullOrWhiteSpace(req.BackgroundStyle) ? "waves" : req.BackgroundStyle;
         target.FontFamily = string.IsNullOrWhiteSpace(req.FontFamily) ? "IBM Plex Sans Arabic" : req.FontFamily;
         target.WelcomeTitle = req.WelcomeTitle; target.WelcomeMessage = req.WelcomeMessage;
@@ -401,7 +401,7 @@ public class FormService
             _db.PerformanceLevels.Add(new PerformanceLevel
             {
                 FormVersionId = target.Id, Name = l.Name.Trim(), MinPercentage = Math.Clamp(l.MinPercentage, 0, 100),
-                MaxPercentage = Math.Clamp(l.MaxPercentage, 0, 100), Color = l.Color ?? "#0e6b5c", Order = i
+                MaxPercentage = Math.Clamp(l.MaxPercentage, 0, 100), Color = l.Color ?? "#2563eb", Order = i
             });
         }
 

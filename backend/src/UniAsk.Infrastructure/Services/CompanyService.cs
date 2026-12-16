@@ -64,8 +64,8 @@ public class CompanyService
         var company = new Company
         {
             Name = name, Code = code, Description = req.Description, LogoUrl = req.LogoUrl,
-            PrimaryColor = string.IsNullOrWhiteSpace(req.PrimaryColor) ? "#0e6b5c" : req.PrimaryColor,
-            SecondaryColor = string.IsNullOrWhiteSpace(req.SecondaryColor) ? "#c06b3e" : req.SecondaryColor,
+            PrimaryColor = string.IsNullOrWhiteSpace(req.PrimaryColor) ? "#2563eb" : req.PrimaryColor,
+            SecondaryColor = string.IsNullOrWhiteSpace(req.SecondaryColor) ? "#f97316" : req.SecondaryColor,
             ContactName = req.ContactName, ContactEmail = req.ContactEmail, ContactPhone = req.ContactPhone
         };
         _db.Companies.Add(company);

@@ -81,7 +81,7 @@ public class TaxonomyService
         var cat = new Category
         {
             Name = name, Description = req.Description, ParentId = req.ParentId,
-            Color = string.IsNullOrWhiteSpace(req.Color) ? "#0e6b5c" : req.Color, Icon = req.Icon,
+            Color = string.IsNullOrWhiteSpace(req.Color) ? "#2563eb" : req.Color, Icon = req.Icon,
             Weight = req.Weight <= 0 ? 1 : req.Weight, SortOrder = req.SortOrder, IsActive = req.IsActive, CustomFieldsJson = req.CustomFieldsJson
         };
         _db.Categories.Add(cat);

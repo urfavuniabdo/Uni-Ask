@@ -33,8 +33,8 @@ public class FormVersion : BaseEntity, ITenantEntity
     public string? CoverImageUrl { get; set; }
     public string? LogoUrl { get; set; }
     public string Theme { get; set; } = "default";
-    public string PrimaryColor { get; set; } = "#0e6b5c";
-    public string SecondaryColor { get; set; } = "#c06b3e";
+    public string PrimaryColor { get; set; } = "#2563eb";
+    public string SecondaryColor { get; set; } = "#f97316";
     public string BackgroundStyle { get; set; } = "waves";
     public string FontFamily { get; set; } = "IBM Plex Sans Arabic";
     public string? WelcomeTitle { get; set; }
@@ -135,6 +135,6 @@ public class PerformanceLevel : BaseEntity
     public string Name { get; set; } = string.Empty;
     public decimal MinPercentage { get; set; }
     public decimal MaxPercentage { get; set; } = 100m;
-    public string Color { get; set; } = "#0e6b5c";
+    public string Color { get; set; } = "#2563eb";
     public int Order { get; set; }
 }

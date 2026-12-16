@@ -11,7 +11,7 @@ import { fmtDate, PERMISSIONS_LIST, type CompanyDto, type CompanyComparison, typ
 const STATUS_COLOR: Record<string, string> = { Active: 'green', Suspended: 'amber', Archived: 'purple' };
 const STATUS_LABEL: Record<string, string> = { Active: 'نشطة', Suspended: 'موقوفة', Archived: 'مؤرشفة' };
 
-const emptyForm = { name: '', code: '', description: '', logoUrl: '', primaryColor: '#0e6b5c', secondaryColor: '#c06b3e', contactName: '', contactEmail: '', contactPhone: '' };
+const emptyForm = { name: '', code: '', description: '', logoUrl: '', primaryColor: '#2563eb', secondaryColor: '#f97316', contactName: '', contactEmail: '', contactPhone: '' };
 
 export default function Companies() {
   const toast = useToast();
@@ -61,7 +61,7 @@ export default function Companies() {
   };
   const openEdit = (c: CompanyDto) => {
     clearLogoPreview(); setEditing(c); setLogoFile(null); setLogoPreview(c.logoUrl || '');
-    setForm({ name: c.name, code: c.code, description: c.description || '', logoUrl: c.logoUrl || '', primaryColor: c.primaryColor || '#0e6b5c', secondaryColor: c.secondaryColor || '#c06b3e', contactName: c.contactName || '', contactEmail: c.contactEmail || '', contactPhone: c.contactPhone || '' });
+    setForm({ name: c.name, code: c.code, description: c.description || '', logoUrl: c.logoUrl || '', primaryColor: c.primaryColor || '#2563eb', secondaryColor: c.secondaryColor || '#f97316', contactName: c.contactName || '', contactEmail: c.contactEmail || '', contactPhone: c.contactPhone || '' });
     setFormOpen(true);
   };
 

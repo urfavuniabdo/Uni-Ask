@@ -1,38 +1,37 @@
 /* ═══════════════════════════════════════════════════════════
-   UniAsk — “Evergreen & Limestone” design system
-   Deep evergreen / teal primary, warm limestone canvas,
-   copper accent, charcoal ink, IBM Plex Sans Arabic.
-   Light + dark themes. No purple anywhere.
+   UniAsk — blue / orange design system
+   Blue primary, orange accent, slate canvas, slate ink.
+   Light + dark themes.
    ═══════════════════════════════════════════════════════════ */
 :root {
-  --brand: #0e6b5c;
-  --brand-dark: #0a5045;
-  --brand-light: #c9e2dc;
-  --brand-soft: #eaf4f1;
-  --brand-500: #178575;
-  --brand-rgb: 14, 107, 92;
-  --brand-grad: linear-gradient(135deg, #0b564b 0%, #0e6b5c 55%, #178575 100%);
-  --accent: #c06b3e;
-  --accent-soft: #fbf0e7;
-  --accent-dark: #9c532c;
+  --brand: #2563eb;
+  --brand-dark: #1d4ed8;
+  --brand-light: #dbeafe;
+  --brand-soft: #eff6ff;
+  --brand-500: #3b82f6;
+  --brand-rgb: 37, 99, 235;
+  --brand-grad: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+  --accent: #f97316;
+  --accent-soft: #fff7ed;
+  --accent-dark: #ea580c;
 
-  --ink: #172320;
-  --ink-2: #3f4f4b;
-  --muted: #6e7d78;
-  --line: #e2ddd2;
-  --line-2: #eeeae1;
-  --bg: #f4f1ea;
-  --surface: #fffdf9;
-  --surface-2: #faf7f1;
-  --surface-3: #f0ece3;
-  --input-bg: #fffdf9;
-  --input-border: #d5cfc2;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-2: #f1f5f9;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
 
-  --glass: rgba(255, 253, 249, 0.9);
-  --glass-border: rgba(226, 221, 210, 0.9);
-  --sidebar-bg: #12352f;
-  --sidebar-ink: #e8f0ed;
-  --sidebar-muted: #8fa8a1;
+  --glass: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(226, 232, 240, 0.9);
+  --sidebar-bg: #0f172a;
+  --sidebar-ink: #e2e8f0;
+  --sidebar-muted: #94a3b8;
 
   --green: #0f7a5a;
   --green-soft: #e7f5ef;
@@ -42,11 +41,11 @@
   --red-soft: #fbeceb;
   --purple: #3d6b82;
   --purple-soft: #eaf1f5;
-  --teal: #0e6b5c;
-  --teal-soft: #e6f3f0;
+  --teal: #2563eb;
+  --teal-soft: #eff6ff;
   --pink: #a34d63;
   --pink-soft: #f9ecef;
-  --gray-soft: #f0ede6;
+  --gray-soft: #f1f5f9;
 
   --radius-sm: 8px;
   --radius: 10px;
@@ -54,63 +53,63 @@
   --radius-xl: 20px;
   --pill: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(23, 35, 32, 0.04);
-  --shadow: 0 10px 30px -18px rgba(23, 35, 32, 0.28);
-  --shadow-lg: 0 24px 60px -24px rgba(23, 35, 32, 0.35);
-  --shadow-blue: 0 4px 18px -12px rgba(23, 35, 32, 0.16);
-  --shadow-pill: 0 8px 18px -8px rgba(14, 107, 92, 0.42);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.28);
+  --shadow-lg: 0 24px 60px -24px rgba(15, 23, 42, 0.35);
+  --shadow-blue: 0 4px 18px -12px rgba(15, 23, 42, 0.16);
+  --shadow-pill: 0 8px 18px -8px rgba(37, 99, 235, 0.42);
 
   --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
   --topbar-h: 64px;
 
-  --gradient-page: #f4f1ea;
-  --wave-1: #e6efe9;
-  --wave-2: #f0e6da;
-  --wave-3: #e8f1ee;
+  --gradient-page: #f8fafc;
+  --wave-1: #eff6ff;
+  --wave-2: #fff7ed;
+  --wave-3: #eff6ff;
 
-  --kpi-blue-bg: #e9f3f1;
-  --kpi-blue-fg: #0e5b50;
-  --kpi-green-bg: #eaf5ec;
-  --kpi-green-fg: #226b45;
-  --kpi-amber-bg: #fbf1e1;
+  --kpi-blue-bg: #eff6ff;
+  --kpi-blue-fg: #1d4ed8;
+  --kpi-green-bg: #e7f5ef;
+  --kpi-green-fg: #0f7a5a;
+  --kpi-amber-bg: #fdf3e2;
   --kpi-amber-fg: #9a6414;
   --kpi-purple-bg: #eaf1f5;
   --kpi-purple-fg: #345e74;
-  --kpi-red-bg: #fbecea;
+  --kpi-red-bg: #fbeceb;
   --kpi-red-fg: #a53a36;
-  --kpi-teal-bg: #e6f4f1;
-  --kpi-teal-fg: #0c6355;
+  --kpi-teal-bg: #eff6ff;
+  --kpi-teal-fg: #1d4ed8;
 }
 
 [data-theme='dark'] {
-  --brand: #38a894;
-  --brand-dark: #7fd2c2;
-  --brand-light: #1e3d38;
-  --brand-soft: #162f2b;
-  --brand-500: #45b8a3;
-  --brand-rgb: 56, 168, 148;
-  --brand-grad: linear-gradient(135deg, #0c5a4e 0%, #11806f 55%, #1a9a86 100%);
-  --accent: #e09566;
-  --accent-soft: #2e231a;
-  --accent-dark: #f0b58e;
+  --brand: #60a5fa;
+  --brand-dark: #93c5fd;
+  --brand-light: #1e3a8a;
+  --brand-soft: #1e3a5f;
+  --brand-500: #3b82f6;
+  --brand-rgb: 96, 165, 250;
+  --brand-grad: linear-gradient(135deg, #1e40af 0%, #2563eb 55%, #3b82f6 100%);
+  --accent: #fb923c;
+  --accent-soft: #3a2414;
+  --accent-dark: #fdba74;
 
-  --ink: #eef3f1;
-  --ink-2: #c9d6d2;
-  --muted: #93a59f;
-  --line: #2a3a36;
-  --line-2: #21302c;
-  --bg: #0c1412;
-  --surface: #131e1b;
-  --surface-2: #101917;
-  --surface-3: #1c2a26;
-  --input-bg: #101917;
-  --input-border: #32443f;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #334155;
+  --line-2: #1e293b;
+  --bg: #020617;
+  --surface: #0f172a;
+  --surface-2: #020617;
+  --surface-3: #1e293b;
+  --input-bg: #020617;
+  --input-border: #334155;
 
-  --glass: rgba(19, 30, 27, 0.9);
+  --glass: rgba(15, 23, 42, 0.9);
   --glass-border: rgba(255, 255, 255, 0.07);
-  --sidebar-bg: #0b2924;
-  --sidebar-ink: #e8f0ed;
-  --sidebar-muted: #88a39c;
+  --sidebar-bg: #020617;
+  --sidebar-ink: #e2e8f0;
+  --sidebar-muted: #94a3b8;
 
   --green: #4fc08d;
   --green-soft: #102f24;
@@ -120,11 +119,11 @@
   --red-soft: #3a1a1a;
   --purple: #8fb8cc;
   --purple-soft: #172a33;
-  --teal: #4fc5b2;
-  --teal-soft: #0e2d28;
+  --teal: #60a5fa;
+  --teal-soft: #1e3a5f;
   --pink: #e399ab;
   --pink-soft: #331b22;
-  --gray-soft: #1e2b28;
+  --gray-soft: #1e293b;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.7);
@@ -132,10 +131,10 @@
   --shadow-blue: 0 4px 18px -12px rgba(0, 0, 0, 0.4);
   --shadow-pill: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
 
-  --gradient-page: #0c1412;
+  --gradient-page: #020617;
 
-  --kpi-blue-bg: #122c28;
-  --kpi-blue-fg: #8ed8cb;
+  --kpi-blue-bg: #1e3a5f;
+  --kpi-blue-fg: #93c5fd;
   --kpi-green-bg: #132d22;
   --kpi-green-fg: #8fd7ae;
   --kpi-amber-bg: #30260f;
@@ -144,7 +143,7 @@
   --kpi-purple-fg: #a7cfe2;
   --kpi-red-bg: #321b1a;
   --kpi-red-fg: #f0a3a0;
-  --kpi-teal-bg: #0f2f2a;
-  --kpi-teal-fg: #7dd6c6;
+  --kpi-teal-bg: #1e3a5f;
+  --kpi-teal-fg: #93c5fd;
   color-scheme: dark;
 }

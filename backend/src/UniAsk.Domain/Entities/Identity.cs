@@ -20,8 +20,8 @@ public class Company : BaseEntity
     public string Code { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string? LogoUrl { get; set; }
-    public string PrimaryColor { get; set; } = "#0e6b5c";
-    public string SecondaryColor { get; set; } = "#c06b3e";
+    public string PrimaryColor { get; set; } = "#2563eb";
+    public string SecondaryColor { get; set; } = "#f97316";
     public string? ContactName { get; set; }
     public string? ContactEmail { get; set; }
     public string? ContactPhone { get; set; }

@@ -327,7 +327,7 @@ public class ExportService
                 cell.Value = t.Headers[c];
                 cell.Style.Font.Bold = true;
                 cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#e7f0fe");
-                cell.Style.Font.FontColor = XLColor.FromHtml("#0e6b5c");
+                cell.Style.Font.FontColor = XLColor.FromHtml("#2563eb");
             }
             for (var r = 0; r < t.Rows.Count; r++)
                 for (var c = 0; c < t.Rows[r].Length; c++)
@@ -372,7 +372,7 @@ public class ExportService
                 page.ContentFromRightToLeft();
                 page.Header().Row(row =>
                 {
-                    row.RelativeItem().Text($"{title} — UniAsk").FontSize(13).Bold().FontColor("#0e6b5c");
+                    row.RelativeItem().Text($"{title} — UniAsk").FontSize(13).Bold().FontColor("#2563eb");
                     row.ConstantItem(180).AlignLeft().Text($"UTC {DateTime.UtcNow:yyyy-MM-dd HH:mm}").FontSize(8).FontColor("#64748b");
                 });
                 page.Content().PaddingTop(8).Column(col =>
@@ -390,7 +390,7 @@ public class ExportService
                             table.Header(h =>
                             {
                                 foreach (var header in t.Headers)
-                                    h.Cell().Element(HeaderCell).Text(header).FontSize(7.5f).Bold().FontColor("#0e6b5c");
+                                    h.Cell().Element(HeaderCell).Text(header).FontSize(7.5f).Bold().FontColor("#2563eb");
                             });
                             foreach (var row in t.Rows)
                             {

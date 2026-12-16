@@ -22,9 +22,9 @@ const uid = (): string => {
 };
 
 const THEMES: { key: string; name: string; primary: string; secondary: string }[] = [
-  { key: 'default', name: 'أخضر UniAsk', primary: '#0e6b5c', secondary: '#0a5045' },
+  { key: 'default', name: 'أزرق UniAsk', primary: '#2563eb', secondary: '#1d4ed8' },
   { key: 'navy', name: 'أزرق داكن', primary: '#1f4e66', secondary: '#163b4d' },
-  { key: 'copper', name: 'نحاسي', primary: '#c06b3e', secondary: '#9c532c' },
+  { key: 'copper', name: 'نحاسي', primary: '#f97316', secondary: '#ea580c' },
   { key: 'amber', name: 'عنبري', primary: '#b87314', secondary: '#8f5a0f' },
   { key: 'rose', name: 'وردي ترابي', primary: '#a34d63', secondary: '#823b4e' },
 ];
@@ -798,7 +798,7 @@ export default function FormBuilder() {
               <div className="card card-pad">
                 <div className="row-between mb-2">
                   <h3 style={{ fontSize: '0.95rem' }}>مستويات الأداء</h3>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => patch({ performanceLevels: [...form.performanceLevels, { name: 'مستوى جديد', minPercentage: 0, maxPercentage: 50, color: '#0e6b5c', order: form.performanceLevels.length }] })}><Plus size={14} />مستوى</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => patch({ performanceLevels: [...form.performanceLevels, { name: 'مستوى جديد', minPercentage: 0, maxPercentage: 50, color: '#2563eb', order: form.performanceLevels.length }] })}><Plus size={14} />مستوى</button>
                 </div>
                 {form.performanceLevels.map((l, i) => (
                   <div key={i} className="option-row" style={{ flexWrap: 'wrap' }}>

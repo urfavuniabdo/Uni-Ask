@@ -10,7 +10,7 @@ import { analyticsApi, companiesApi, sessionsApi } from '../services/endpoints';
 import { Alert, Badge, KpiCard, SkeletonCards } from '../components/ui';
 import { fmtDuration, fmtNumber, type CompanyComparison, type EmergingIssue, type LiveStats, type OverviewDto, type PlatformStats } from '../types';
 
-const CHART = { started: '#9ecdc3', done: '#0e6b5c' };
+const CHART = { started: '#bfdbfe', done: '#2563eb' };
 
 function ChartTip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
@@ -19,7 +19,7 @@ function ChartTip({ active, payload, label }: any) {
       {label != null && <div className="chart-tip-title">{label}</div>}
       {payload.map((p: any, i: number) => (
         <div className="chart-tip-row" key={i}>
-          <span><i style={{ background: p.color || p.fill || '#0e6b5c' }} />{p.name}</span>
+          <span><i style={{ background: p.color || p.fill || '#2563eb' }} />{p.name}</span>
           <b className="num">{p.value}</b>
         </div>
       ))}

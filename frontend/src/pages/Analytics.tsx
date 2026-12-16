@@ -16,7 +16,7 @@ import {
   type DepartmentDto, type EmergingIssue, type FormBuilderDto, type FormListItemDto, type OverviewDto, type QuestionAnalytics,
 } from '../types';
 
-const PALETTE = ['#0e6b5c', '#c06b3e', '#3d7f8f', '#b08a3e', '#a34d63', '#2f7d63', '#8a6f4d', '#4d6b82', '#6b7f5e', '#9a5b45'];
+const PALETTE = ['#2563eb', '#f97316', '#3d7f8f', '#b08a3e', '#a34d63', '#2f7d63', '#8a6f4d', '#4d6b82', '#6b7f5e', '#9a5b45'];
 
 export default function Analytics() {
   const toast = useToast();
@@ -147,14 +147,14 @@ export default function Analytics() {
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={trend} margin={{ top: 8, right: 6, left: -8, bottom: 0 }}>
                         <defs>
-                          <linearGradient id="anA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8ec5ba" stopOpacity={0.5} /><stop offset="100%" stopColor="#8ec5ba" stopOpacity={0.04} /></linearGradient>
-                          <linearGradient id="anB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0e6b5c" stopOpacity={0.4} /><stop offset="100%" stopColor="#0e6b5c" stopOpacity={0.03} /></linearGradient>
+                          <linearGradient id="anA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#93c5fd" stopOpacity={0.5} /><stop offset="100%" stopColor="#93c5fd" stopOpacity={0.04} /></linearGradient>
+                          <linearGradient id="anB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2563eb" stopOpacity={0.4} /><stop offset="100%" stopColor="#2563eb" stopOpacity={0.03} /></linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
                         <XAxis dataKey="date" tickLine={false} axisLine={false} /><YAxis allowDecimals={false} tickLine={false} axisLine={false} width={30} />
                         <Tooltip /><Legend />
-                        <Area type="monotone" dataKey="بدأت" stroke="#8ec5ba" strokeWidth={2} fill="url(#anA)" />
-                          <Area type="monotone" dataKey="مكتملة" stroke="#0e6b5c" strokeWidth={2.4} fill="url(#anB)" />
+                        <Area type="monotone" dataKey="بدأت" stroke="#93c5fd" strokeWidth={2} fill="url(#anA)" />
+                          <Area type="monotone" dataKey="مكتملة" stroke="#2563eb" strokeWidth={2.4} fill="url(#anB)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -170,7 +170,7 @@ export default function Analytics() {
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="name" tickLine={false} axisLine={false} /><YAxis allowDecimals={false} tickLine={false} axisLine={false} width={30} />
                       <Tooltip /><Legend />
-                      <Bar dataKey="نماذج" fill="#cfe4df" radius={[5, 5, 0, 0]} /><Bar dataKey="جلسات" fill="#8ec5ba" radius={[5, 5, 0, 0]} /><Bar dataKey="مكتملة" fill="#0e6b5c" radius={[5, 5, 0, 0]} />
+                      <Bar dataKey="نماذج" fill="#dbeafe" radius={[5, 5, 0, 0]} /><Bar dataKey="جلسات" fill="#93c5fd" radius={[5, 5, 0, 0]} /><Bar dataKey="مكتملة" fill="#2563eb" radius={[5, 5, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -401,7 +401,7 @@ export default function Analytics() {
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="period" tickLine={false} axisLine={false} /><YAxis tickLine={false} axisLine={false} width={34} />
                       <Tooltip /><Legend />
-                      <Area type="monotone" dataKey="الردود" stroke="#0e6b5c" fill="#8ec5ba" fillOpacity={0.35} />
+                      <Area type="monotone" dataKey="الردود" stroke="#2563eb" fill="#93c5fd" fillOpacity={0.35} />
                           <Area type="monotone" dataKey="نسبة السلبية" stroke="#e11d48" fill="#fecdd3" fillOpacity={0.35} />
                     </AreaChart>
                   </ResponsiveContainer>
