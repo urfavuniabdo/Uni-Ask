@@ -1250,26 +1250,26 @@ body::-webkit-scrollbar-thumb:hover, .content-scroll::-webkit-scrollbar-thumb:ho
 .uniask-logo { display: block; width: auto; max-width: 100%; user-select: none; -webkit-user-drag: none; }
 .uniask-mark { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 
-.side-logo-plate { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 12px; padding: 8px 10px; box-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.6); flex-shrink: 0; }
-.side-logo-plate .uniask-logo { width: 136px; }
-.side-logo-tile { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; box-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.6); }
-.sidebar.collapsed .side-logo-tile { width: 38px; height: 38px; padding: 4px; }
-.drawer-head .side-logo-plate { padding: 7px 9px; border-radius: 11px; }
-.drawer-head .side-logo-plate .uniask-logo { width: 124px; }
+.side-logo-plate { display: inline-flex; align-items: center; justify-content: center; background: transparent; border-radius: 0; padding: 0; box-shadow: none; flex-shrink: 0; }
+.side-logo-plate .uniask-logo { width: 142px; }
+.side-logo-tile { width: 42px; height: 42px; border-radius: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; box-shadow: none; }
+.sidebar.collapsed .side-logo-tile { width: 40px; height: 40px; padding: 0; }
+.drawer-head .side-logo-plate { padding: 0; border-radius: 0; }
+.drawer-head .side-logo-plate .uniask-logo { width: 132px; }
 
-.mobile-brand { background: #fff; border-radius: 10px; padding: 5px 7px; box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.25); flex-shrink: 0; gap: 0; }
-.mobile-brand .uniask-logo { height: 24px; width: auto; }
+.mobile-brand { background: transparent; border-radius: 0; padding: 0; box-shadow: none; flex-shrink: 0; gap: 0; }
+.mobile-brand .uniask-logo { height: 26px; width: auto; }
 
 .auth-showcase-brand { gap: 0; }
-.auth-logo-plate { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 14px; padding: 10px 14px; border: 1px solid rgba(14, 107, 92, 0.08); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.55); flex-shrink: 0; }
-.auth-showcase-brand .auth-logo-plate .uniask-logo { width: 186px; }
+.auth-logo-plate { display: inline-flex; align-items: center; justify-content: center; background: transparent; border-radius: 0; padding: 0; border: 0; box-shadow: none; flex-shrink: 0; }
+.auth-showcase-brand .auth-logo-plate .uniask-logo { width: 196px; }
 .auth-mobile-brand { gap: 0; }
-.auth-mobile-brand .auth-logo-plate { padding: 6px 9px; border-radius: 11px; box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
-.auth-mobile-brand .auth-logo-plate .uniask-logo { width: 118px; }
+.auth-mobile-brand .auth-logo-plate { padding: 0; border-radius: 0; box-shadow: none; }
+.auth-mobile-brand .auth-logo-plate .uniask-logo { width: 124px; }
 
-.public-logo-fallback.platform { background: #fff; border: 1px solid var(--line); padding: 5px; }
+.public-logo-fallback.platform { background: transparent; border: 0; padding: 0; }
 .public-logo-fallback.platform .uniask-mark { width: 100%; height: 100%; }
-.success-brand-logo { width: 40px; height: 40px; border-radius: 11px; background: #fff; padding: 5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.5); }
+.success-brand-logo { width: 40px; height: 40px; border-radius: 0; background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: none; }
 .success-brand-logo .uniask-mark { width: 100%; height: 100%; }
 
 .company-avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; overflow: hidden; flex-shrink: 0; font-weight: 700; font-size: 13px; }
