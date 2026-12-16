@@ -55,7 +55,7 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: uniask-tunnel
     restart: unless-stopped
-    command: ["tunnel", "--no-autoupdate", "--url", "http://proxy:80"]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://app:8080"]
     depends_on:
       - proxy
 
