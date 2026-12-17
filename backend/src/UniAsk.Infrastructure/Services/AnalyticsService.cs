@@ -394,7 +394,9 @@ public class AnalyticsService
     public async Task<QuestionAnalyticsDto> GetQuestionAnalyticsAsync(Guid formQuestionId, AnalyticsFilter filter)
     {
         var f = Filter.Parse(filter);
-        var fq = await _db.FormQuestions.AsNoTracking().Include(q => q.QuestionVersion!).ThenInclude(v => v.Options)
+        var fq = await _db.FormQuestions.AsNoTracking()
+            .Include(q => q.QuestionVersion!).ThenInclude(v => v.Options)
+            .Include(q => q.QuestionVersion!).ThenInclude(v => v.MatrixRows)
             .FirstOrDefaultAsync(q => q.Id == formQuestionId) ?? throw new Application.Abstractions.AppException("السؤال غير موجود", 404);
         var title = fq.TitleOverride ?? fq.QuestionVersion!.Title;
         var qv = fq.QuestionVersion!;
@@ -437,6 +439,34 @@ public class AnalyticsService
                 .OrderByDescending(g => g.Count()).Take(10).Select(g => new DistributionItemDto(g.Key.Length > 80 ? g.Key[..80] : g.Key, g.Count(), Math.Round((double)g.Count() / total * 100, 1))).ToList();
         }
 
+        // Matrix / MultiStatement: one distribution per row (rowId -> selected optionId stored in JsonValue).
+        var rowStats = new List<MatrixRowStatsDto>();
+        if (qv.Type is QuestionType.Matrix or QuestionType.MultiStatement && qv.MatrixRows.Count > 0 && qv.Options.Count > 0)
+        {
+            var optText = qv.Options.ToDictionary(o => o.Id, o => o.Text);
+            var perRow = qv.MatrixRows.OrderBy(r => r.Order).Select(r => r.Id).ToDictionary(id => id, _ => new Dictionary<Guid, int>());
+            foreach (var a in answered)
+            {
+                foreach (var kv in QuizEvaluator.ParseRowAnswers(a.JsonValue))
+                    if (perRow.TryGetValue(kv.Key, out var counts) && optText.ContainsKey(kv.Value))
+                        counts[kv.Value] = counts.GetValueOrDefault(kv.Value) + 1;
+            }
+            foreach (var r in qv.MatrixRows.OrderBy(r => r.Order))
+            {
+                var counts = perRow[r.Id];
+                var total = counts.Values.Sum();
+                var dist = qv.Options.OrderBy(o => o.Order).Select(o =>
+                {
+                    var c = counts.GetValueOrDefault(o.Id);
+                    return new DistributionItemDto(o.Text, c, total > 0 ? Math.Round((double)c / total * 100, 1) : 0);
+                }).ToArray();
+                var nonZero = dist.Where(d => d.Count > 0).ToList();
+                rowStats.Add(new MatrixRowStatsDto(r.Label, dist,
+                    nonZero.OrderByDescending(d => d.Count).FirstOrDefault()?.Label,
+                    nonZero.OrderBy(d => d.Count).FirstOrDefault()?.Label));
+            }
+        }
+
         var optionDist = distribution.Where(d => d.Count > 0).ToList();
         var most = optionDist.OrderByDescending(d => d.Count).FirstOrDefault()?.Label;
         var least = optionDist.OrderBy(d => d.Count).FirstOrDefault()?.Label;
@@ -456,7 +486,8 @@ public class AnalyticsService
         }).Where(d => d.Answers > 0 || true).OrderByDescending(d => d.Answers).Take(15).ToArray();
 
         return new QuestionAnalyticsDto(formQuestionId, title, qv.Type.ToString(), viewedSessionIds.Count, answered.Count, changes,
-            durations.Count > 0 ? Math.Round(durations.Average(), 1) : null, abandonedAfterView, distribution.ToArray(), most, least, byDept, facts.Questions.GetValueOrDefault(formQuestionId)?.FormTitle ?? "");
+            durations.Count > 0 ? Math.Round(durations.Average(), 1) : null, abandonedAfterView, distribution.ToArray(), most, least, byDept, facts.Questions.GetValueOrDefault(formQuestionId)?.FormTitle ?? "",
+            rowStats.Count > 0 ? rowStats.ToArray() : null);
     }
 
     // ─────────────────────── Emerging issues ───────────────────────

@@ -86,20 +86,43 @@ export default function RestrictedStats() {
                       <div className="kpi green"><span className="kpi-label">إجمالي الإجابات</span><span className="kpi-value">{qData.totalAnswers}</span></div>
                       <div className="kpi purple"><span className="kpi-label">متوسط زمن الإجابة</span><span className="kpi-value">{qData.avgResponseSeconds != null ? fmtDuration(qData.avgResponseSeconds) : '—'}</span></div>
                     </div>
-                    <div className="label mb-1">توزيع الإجابات {qData.mostSelected && <span className="muted">— الأكثر: {qData.mostSelected} · الأقل: {qData.leastSelected}</span>}</div>
-                    {qData.distribution.length === 0 ? <div className="text-sm muted">لا توجد إجابات مسجلة.</div> : (
-                      <div className="col" style={{ gap: 8 }}>
-                        {qData.distribution.map((d, i) => (
-                          <div key={i}>
-                            <div className="row-between text-sm">
-                              <span className="clip" style={{ maxWidth: '75%' }}>{d.label}</span>
-                              <span className="num"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span>
-                            </div>
-                            <div className="progress" style={{ height: 7, marginTop: 3 }}><span style={{ width: `${Math.min(100, d.percent)}%` }} /></div>
+                    {qData.rows && qData.rows.length > 0 ? (
+                      <div className="col" style={{ gap: 12 }}>
+                        {qData.rows.map((r, ri) => (
+                          <div key={ri}>
+                            <div className="fw-bold text-sm mb-1">{ri + 1}. {r.label || `بند ${ri + 1}`}</div>
+                            {r.distribution.every(d => d.count === 0) ? <div className="text-xs muted">لا توجد إجابات مسجلة لهذا البند.</div> : (
+                              <div className="col" style={{ gap: 6 }}>
+                                {r.distribution.map((d, i) => (
+                                  <div key={i}>
+                                    <div className="row-between text-sm">
+                                      <span className="clip" style={{ maxWidth: '75%' }}>{d.label}</span>
+                                      <span className="num"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span>
+                                    </div>
+                                    <div className="progress" style={{ height: 7, marginTop: 3 }}><span style={{ width: `${Math.min(100, d.percent)}%` }} /></div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
-                    )}
+                    ) : <>
+                      <div className="label mb-1">توزيع الإجابات {qData.mostSelected && <span className="muted">— الأكثر: {qData.mostSelected} · الأقل: {qData.leastSelected}</span>}</div>
+                      {qData.distribution.length === 0 ? <div className="text-sm muted">لا توجد إجابات مسجلة.</div> : (
+                        <div className="col" style={{ gap: 8 }}>
+                          {qData.distribution.map((d, i) => (
+                            <div key={i}>
+                              <div className="row-between text-sm">
+                                <span className="clip" style={{ maxWidth: '75%' }}>{d.label}</span>
+                                <span className="num"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span>
+                              </div>
+                              <div className="progress" style={{ height: 7, marginTop: 3 }}><span style={{ width: `${Math.min(100, d.percent)}%` }} /></div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>}
                   </>
                 )}
             </div>

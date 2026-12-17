@@ -327,7 +327,7 @@ export default function FormBuilder() {
           {meta.hasOptions && (
             <div className="card card-pad mb-2" style={{ background: 'var(--surface-2)' }}>
               <div className="row-between mb-2">
-                <b className="text-sm">{meta.isMatrix ? 'أعمدة المقياس (الخيارات)' : q.type === 'Ranking' ? 'عناصر الترتيب' : 'خيارات الإجابة'}</b>
+                <b className="text-sm">{meta.isMatrix ? (q.type === 'MultiStatement' ? 'خيارات التقييم (تظهر لكل عبارة)' : 'الاختيارات المتاحة لكل بند') : q.type === 'Ranking' ? 'عناصر الترتيب' : 'خيارات الإجابة'}</b>
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => addOpt(q)}><Plus size={14} />خيار</button>
               </div>
               {q.options.map((o, i) => (
@@ -363,13 +363,13 @@ export default function FormBuilder() {
           {meta.isMatrix && (
             <div className="card card-pad mb-2" style={{ background: 'var(--surface-2)' }}>
               <div className="row-between mb-2">
-                <b className="text-sm">{q.type === 'MultiStatement' ? 'العبارات' : 'الصفوف'}</b>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => patchQ(q.id!, { matrixRows: [...q.matrixRows, { id: uid(), label: '', description: null, order: q.matrixRows.length, correctOptionId: null }] })}><Plus size={14} />صف</button>
+                <b className="text-sm">{q.type === 'MultiStatement' ? 'العبارات' : 'البنود'}</b>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => patchQ(q.id!, { matrixRows: [...q.matrixRows, { id: uid(), label: '', description: null, order: q.matrixRows.length, correctOptionId: null }] })}><Plus size={14} />{q.type === 'MultiStatement' ? 'عبارة' : 'بند'}</button>
               </div>
               {q.matrixRows.map((r, i) => (
                 <div key={r.id || i} className="option-row" style={{ flexWrap: 'wrap' }}>
                   <span className="text-xs muted num" style={{ width: 16 }}>{i + 1}</span>
-                  <input className="input input-sm" style={{ flex: '2 1 180px' }} placeholder={`نص الصف ${i + 1}`} value={r.label}
+                  <input className="input input-sm" style={{ flex: '2 1 180px' }} placeholder={q.type === 'MultiStatement' ? `نص العبارة ${i + 1}` : `نص البند ${i + 1}`} value={r.label}
                     onChange={e => patchQ(q.id!, { matrixRows: q.matrixRows.map((x, xi) => xi === i ? { ...x, label: e.target.value } : x) })} />
                   {isQuiz && (
                     <select className="select input-sm" style={{ width: 150 }} value={r.correctOptionId || ''}

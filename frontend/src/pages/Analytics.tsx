@@ -319,25 +319,50 @@ export default function Analytics() {
                     </div>
                     <div className="grid-2">
                       <div>
-                        <div className="label mb-1">توزيع الإجابات {qData.mostSelected && <span className="muted">— الأكثر: {qData.mostSelected} · الأقل: {qData.leastSelected}</span>}</div>
-                        {qData.distribution.length === 0 ? <div className="text-sm muted">لا توجد إجابات مسجلة.</div> : (
+                        {qData.rows && qData.rows.length > 0 ? (
                           <>
-                            <div className="chart-box" style={{ height: 200 }}>
-                              <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={qData.distribution} margin={{ top: 4, right: 8, left: -14, bottom: 0 }}>
-                                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                                  <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 10 }} />
-                                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={30} />
-                                  <Tooltip />
-                                  <Bar dataKey="count" name="عدد الإجابات" radius={[6, 6, 0, 0]}>
-                                    {qData.distribution.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
-                                  </Bar>
-                                </BarChart>
-                              </ResponsiveContainer>
+                            <div className="label mb-1">نتائج كل بند</div>
+                            <div className="col" style={{ gap: 10 }}>
+                              {qData.rows.map((r, ri) => (
+                                <div key={ri}>
+                                  <div className="fw-bold text-sm mb-1">{ri + 1}. {r.label || `بند ${ri + 1}`}</div>
+                                  {r.distribution.every(d => d.count === 0) ? <div className="text-xs muted">لا توجد إجابات مسجلة لهذا البند.</div> : (
+                                    <div className="col" style={{ gap: 6 }}>
+                                      {r.distribution.filter(d => d.count > 0).map((d, i) => (
+                                        <div key={i}>
+                                          <div className="row-between text-sm"><span className="clip" style={{ maxWidth: 240 }}>{d.label}</span><span className="num"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span></div>
+                                          <div className="progress" style={{ height: 6, marginTop: 2 }}><span style={{ width: `${Math.min(100, d.percent)}%` }} /></div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
                             </div>
-                            {qData.distribution.slice(0, 8).map((d, i) => (
-                              <div key={i} className="stat-line"><span className="clip" style={{ maxWidth: 300 }}>{d.label}</span><span className="num text-sm"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span></div>
-                            ))}
+                          </>
+                        ) : (
+                          <>
+                            <div className="label mb-1">توزيع الإجابات {qData.mostSelected && <span className="muted">— الأكثر: {qData.mostSelected} · الأقل: {qData.leastSelected}</span>}</div>
+                            {qData.distribution.length === 0 ? <div className="text-sm muted">لا توجد إجابات مسجلة.</div> : (
+                              <>
+                                <div className="chart-box" style={{ height: 200 }}>
+                                  <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={qData.distribution} margin={{ top: 4, right: 8, left: -14, bottom: 0 }}>
+                                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                      <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 10 }} />
+                                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={30} />
+                                      <Tooltip />
+                                      <Bar dataKey="count" name="عدد الإجابات" radius={[6, 6, 0, 0]}>
+                                        {qData.distribution.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
+                                      </Bar>
+                                    </BarChart>
+                                  </ResponsiveContainer>
+                                </div>
+                                {qData.distribution.slice(0, 8).map((d, i) => (
+                                  <div key={i} className="stat-line"><span className="clip" style={{ maxWidth: 300 }}>{d.label}</span><span className="num text-sm"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span></div>
+                                ))}
+                              </>
+                            )}
                           </>
                         )}
                       </div>

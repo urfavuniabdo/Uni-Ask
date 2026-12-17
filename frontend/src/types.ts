@@ -137,10 +137,14 @@ export interface PublicStatsOverview {
   abandonmentRate: number; avgCompletionSeconds: number; avgQuizScore?: number | null;
   participationByDay: { date: string; started: number; completed: number }[];
 }
+export interface MatrixRowStats {
+  label: string; distribution: { label: string; count: number; percent: number }[];
+  mostSelected?: string | null; leastSelected?: string | null;
+}
 export interface PublicQuestionStats {
   formQuestionId: string; title: string; type: QuestionType; views: number; totalAnswers: number;
   avgResponseSeconds?: number | null; distribution: { label: string; count: number; percent: number }[];
-  mostSelected?: string | null; leastSelected?: string | null;
+  mostSelected?: string | null; leastSelected?: string | null; rows?: MatrixRowStats[] | null;
 }
 export interface PublicFormStats {
   title: string; description?: string | null; type: FormType; status: string; publishedAt?: string | null;
@@ -250,7 +254,7 @@ export interface QuestionAnalytics {
   distribution: { label: string; count: number; percent: number }[];
   mostSelected?: string | null; leastSelected?: string | null;
   byDepartment: { departmentName: string; answers: number; avgNumeric?: number | null; optionCounts: Record<string, number> }[];
-  formTitle: string;
+  formTitle: string; rows?: MatrixRowStats[] | null;
 }
 export interface EmergingIssue { categoryName: string; recentNegative: number; previousNegative: number; growthPercent: number; weightedImpact: number; }
 
@@ -355,7 +359,7 @@ export const QUESTION_TYPES: { type: QuestionType; label: string; icon: string; 
   { type: 'Time', label: 'وقت', icon: 'Clock', hasOptions: false, isChoice: false, isScale: false, isText: true, isMatrix: false, isNumeric: false },
   { type: 'FileUpload', label: 'رفع ملف', icon: 'Upload', hasOptions: false, isChoice: false, isScale: false, isText: false, isMatrix: false, isNumeric: false },
   { type: 'Ranking', label: 'ترتيب خيارات', icon: 'ArrowUpDown', hasOptions: true, isChoice: false, isScale: false, isText: false, isMatrix: false, isNumeric: false },
-  { type: 'Matrix', label: 'مصفوفة', icon: 'Table2', hasOptions: true, isChoice: true, isScale: false, isText: false, isMatrix: true, isNumeric: false },
+  { type: 'Matrix', label: 'بنود باختيارات (مصفوفة)', icon: 'Table2', hasOptions: true, isChoice: true, isScale: false, isText: false, isMatrix: true, isNumeric: false },
   { type: 'MultiStatement', label: 'عبارات متعددة بتقييم', icon: 'List', hasOptions: true, isChoice: true, isScale: false, isText: false, isMatrix: true, isNumeric: false },
 ];
 

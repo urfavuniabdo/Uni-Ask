@@ -101,7 +101,7 @@ public record FormShareDto(Guid FormId, string FormTitle, string FormType, strin
 public record PublicOverviewDto(int TotalSessions, int CompletedSessions, int ActiveSessions, double CompletionRate,
     double AbandonmentRate, double AvgCompletionSeconds, double? AvgQuizScore, ParticipationPointDto[] ParticipationByDay);
 public record PublicQuestionStatsDto(Guid FormQuestionId, string Title, string Type, int Views, int TotalAnswers,
-    double? AvgResponseSeconds, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected);
+    double? AvgResponseSeconds, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected, MatrixRowStatsDto[]? Rows);
 public record PublicFormStatsDto(string Title, string? Description, string Type, string Status, DateTime? PublishedAt,
     PublicOverviewDto Overview, PublicQuestionStatsDto[] Questions);
 public record FormQuestionBriefDto(Guid Id, string Title, string Type, int Order);
@@ -170,8 +170,10 @@ public record CategoryAnalyticsDto(Guid CategoryId, string Name, Guid? ParentId,
     string? MostCommonAnswer, double WeightedNegative, TrendPointDto[] Trend, DepartmentCategoryDto[] ByDepartment);
 public record DepartmentCategoryDto(string DepartmentName, int Responses, double? AvgRating, double NegativeRate);
 public record QuestionAnalyticsDto(Guid FormQuestionId, string Title, string Type, int Views, int TotalAnswers, int AnswerChanges, double? AvgResponseSeconds,
-    int AbandonedAfterView, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected, DepartmentQuestionDto[] ByDepartment, string FormTitle);
+    int AbandonedAfterView, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected, DepartmentQuestionDto[] ByDepartment, string FormTitle, MatrixRowStatsDto[]? Rows);
 public record DistributionItemDto(string Label, int Count, double Percent);
+/// <summary>Per-row answer distribution for Matrix / MultiStatement questions.</summary>
+public record MatrixRowStatsDto(string Label, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected);
 public record DepartmentQuestionDto(string DepartmentName, int Answers, double? AvgNumeric, Dictionary<string, int> OptionCounts);
 public record CompanyComparisonDto(Guid CompanyId, string CompanyName, string Status, int Forms, int Sessions, int Completed, double CompletionRate,
     double? AvgQuizScore, double? AvgSurveyRating, double NegativeRate, int Participants);

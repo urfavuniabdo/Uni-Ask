@@ -214,7 +214,7 @@ export function QuestionFields({ state, setState, categories }: {
       {meta.hasOptions && (
         <div className="card card-pad mb-2" style={{ background: 'var(--surface-2)' }}>
           <div className="row-between mb-2">
-            <b className="text-sm">{meta.isMatrix ? 'أعمدة المقياس (الخيارات)' : state.type === 'Ranking' ? 'عناصر الترتيب' : 'خيارات الإجابة'}</b>
+            <b className="text-sm">{meta.isMatrix ? (state.type === 'MultiStatement' ? 'خيارات التقييم (تظهر لكل عبارة)' : 'الاختيارات المتاحة لكل بند') : state.type === 'Ranking' ? 'عناصر الترتيب' : 'خيارات الإجابة'}</b>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setState(s => ({ ...s, options: [...s.options, mkOpt()] }))}><Plus size={14} />خيار</button>
           </div>
           {state.options.map((o, i) => (
@@ -258,13 +258,13 @@ export function QuestionFields({ state, setState, categories }: {
       {meta.isMatrix && (
         <div className="card card-pad mb-2" style={{ background: 'var(--surface-2)' }}>
           <div className="row-between mb-2">
-            <b className="text-sm">{state.type === 'MultiStatement' ? 'العبارات' : 'الصفوف'}</b>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setState(s => ({ ...s, matrixRows: [...s.matrixRows, mkRow()] }))}><Plus size={14} />صف</button>
+            <b className="text-sm">{state.type === 'MultiStatement' ? 'العبارات' : 'البنود'}</b>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setState(s => ({ ...s, matrixRows: [...s.matrixRows, mkRow()] }))}><Plus size={14} />{state.type === 'MultiStatement' ? 'عبارة' : 'بند'}</button>
           </div>
           {state.matrixRows.map((r, i) => (
             <div key={r.key} className="option-row" style={{ flexWrap: 'wrap' }}>
               <span className="text-xs muted num" style={{ width: 16 }}>{i + 1}</span>
-              <input className="input input-sm" style={{ flex: '2 1 180px' }} placeholder={`نص الصف ${i + 1}`} value={r.label} onChange={e => updRow(r.key, { label: e.target.value })} />
+              <input className="input input-sm" style={{ flex: '2 1 180px' }} placeholder={state.type === 'MultiStatement' ? `نص العبارة ${i + 1}` : `نص البند ${i + 1}`} value={r.label} onChange={e => updRow(r.key, { label: e.target.value })} />
               <input className="input input-sm" style={{ flex: '1 1 120px' }} placeholder="وصف (اختياري)" value={r.description} onChange={e => updRow(r.key, { description: e.target.value })} />
               {quiz && (
                 <select className="select input-sm" style={{ width: 140 }} value={r.correctOptionId} onChange={e => updRow(r.key, { correctOptionId: e.target.value })}>

@@ -170,7 +170,7 @@ public class FormShareService
             {
                 var a = await _analytics.GetQuestionAnalyticsAsync(q.Id, filter);
                 questions.Add(new PublicQuestionStatsDto(q.Id, a.Title, a.Type, a.Views, a.TotalAnswers, a.AvgResponseSeconds,
-                    a.Distribution, a.MostSelected, a.LeastSelected));
+                    a.Distribution, a.MostSelected, a.LeastSelected, a.Rows));
             }
             var pubOverview = new PublicOverviewDto(overview.TotalSessions, overview.CompletedSessions, overview.ActiveSessions,
                 overview.CompletionRate, overview.AbandonmentRate, overview.AvgCompletionSeconds, overview.AvgQuizScore, overview.ParticipationByDay);

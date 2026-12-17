@@ -925,6 +925,7 @@ export default function PublicForm() {
         try { map = d.jsonValue ? JSON.parse(d.jsonValue) : {}; } catch { map = {}; }
         return (
           <div className="col mt-3" style={{ gap: 10 }}>
+            <div className="text-xs muted">اختر إجابة واحدة لكل بند.</div>
             {q.matrixRows.map(r => (
               <div key={r.id} style={{ border: '1px solid var(--line)', borderRadius: 12, padding: '10px 12px' }}>
                 <div className="fw-bold" style={{ fontSize: '0.88rem', marginBottom: 8 }}>{r.label}</div>

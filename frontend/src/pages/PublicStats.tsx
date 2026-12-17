@@ -188,7 +188,28 @@ export default function PublicStats() {
                   {q.avgResponseSeconds != null ? <> · متوسط الزمن: <b className="num">{fmtDuration(q.avgResponseSeconds)}</b></> : null}
                 </span>
               </div>
-              {q.distribution.length === 0 ? <div className="text-sm muted">لا توجد إجابات مسجلة بعد.</div> : (
+              {q.rows && q.rows.length > 0 ? (
+                <div className="col" style={{ gap: 12 }}>
+                  {q.rows.map((r, ri) => (
+                    <div key={ri}>
+                      <div className="fw-bold text-sm mb-1">{ri + 1}. {r.label || `بند ${ri + 1}`}</div>
+                      {r.distribution.every(d => d.count === 0) ? <div className="text-xs muted">لا توجد إجابات مسجلة لهذا البند.</div> : (
+                        <div className="col" style={{ gap: 6 }}>
+                          {r.distribution.map((d, i) => (
+                            <div key={i}>
+                              <div className="row-between text-sm">
+                                <span className="clip" style={{ maxWidth: '75%' }}>{d.label}</span>
+                                <span className="num"><b>{d.count}</b> <span className="muted">({fmtNumber(d.percent, 1)}%)</span></span>
+                              </div>
+                              <div className="progress" style={{ height: 7, marginTop: 3 }}><span style={{ width: `${Math.min(100, d.percent)}%` }} /></div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : q.distribution.length === 0 ? <div className="text-sm muted">لا توجد إجابات مسجلة بعد.</div> : (
                 <>
                   {q.mostSelected && <div className="text-xs muted mb-2">الأكثر اختيارًا: <b>{q.mostSelected}</b>{q.leastSelected ? <> · الأقل: <b>{q.leastSelected}</b></> : null}</div>}
                   <div className="col" style={{ gap: 8 }}>

@@ -586,6 +586,8 @@ public class PublicParticipationService
                 jsonValue = map.Count > 0 ? JsonSerializer.Serialize(map) : null;
                 isAnswered = map.Count > 0;
                 display = string.Join("، ", map.Select(kv => $"{qv.MatrixRows.First(r => r.Id == kv.Key).Label}: {qv.Options.First(o => o.Id == kv.Value).Text}"));
+                // Save the chosen options in AnswerChoices as well so aggregate analytics and sentiment work.
+                selected = map.Values.Distinct().ToArray();
                 break;
 
             case QuestionType.FileUpload:
