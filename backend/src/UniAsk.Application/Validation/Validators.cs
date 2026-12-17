@@ -8,7 +8,8 @@ public class LoginRequestValidator : AbstractValidator<LoginRequest>
 {
     public LoginRequestValidator()
     {
-        RuleFor(x => x.Email).NotEmpty().WithMessage("البريد الإلكتروني مطلوب").EmailAddress().WithMessage("بريد إلكتروني غير صالح");
+        // Accepts either an email address or a short username (per-form viewer accounts).
+        RuleFor(x => x.Email).NotEmpty().WithMessage("البريد الإلكتروني أو اسم المستخدم مطلوب").MaximumLength(200);
         RuleFor(x => x.Password).NotEmpty().WithMessage("كلمة المرور مطلوبة").MinimumLength(6).WithMessage("كلمة المرور قصيرة جدًا");
     }
 }
