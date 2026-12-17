@@ -101,9 +101,9 @@ export const formsApi = {
   resetSharePassword: (id: string) => api<FormShareDto>(`/api/forms/${id}/share/reset-password`, { method: 'POST' }),
 };
 
-// ── Public stats (no login; scoped by the form's stats token) ──
-export const publicStatsApi = {
-  get: (token: string) => api<PublicFormStats>(`/api/public/stats/${encodeURIComponent(token)}`, { raw: true }),
+// ── Form stats (requires login: per-form viewer account or company admin) ──
+export const formStatsApi = {
+  get: (token: string) => api<PublicFormStats>(`/api/form-stats/${encodeURIComponent(token)}`),
 };
 
 // ── Sessions / Live / Analytics / Reports / Audit ──

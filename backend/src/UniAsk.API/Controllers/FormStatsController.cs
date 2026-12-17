@@ -1,0 +1,52 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using UniAsk.Application.Abstractions;
+using UniAsk.Application.Dtos;
+using UniAsk.Domain;
+using UniAsk.Infrastructure.Persistence;
+using UniAsk.Infrastructure.Services;
+
+namespace UniAsk.API.Controllers;
+
+/// <summary>
+/// Statistics of a single form. Requires login: either the dedicated per-form viewer account (restricted to its form)
+/// or an admin/analyst of the form's company with analytics.view permission.
+/// </summary>
+[Route("api/form-stats")]
+public class FormStatsController : ApiBase
+{
+    private readonly FormShareService _share;
+    private readonly UniAskDbContext _db;
+
+    public FormStatsController(FormShareService share, UniAskDbContext db)
+    {
+        _share = share;
+        _db = db;
+    }
+
+    [HttpGet("{token}")]
+    public async Task<PublicFormStatsDto> Get(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token)) throw AppException.NotFound("رابط الإحصائيات غير صالح");
+        var form = await _db.Forms.IgnoreQueryFilters().AsNoTracking()
+            .Where(f => f.StatsToken == token && !f.IsDeleted)
+            .Select(f => new { f.Id, f.CompanyId })
+            .FirstOrDefaultAsync()
+            ?? throw AppException.NotFound("رابط الإحصائيات غير صالح");
+
+        if (Tenant.RestrictedFormId != null)
+        {
+            if (Tenant.RestrictedFormId.Value != form.Id)
+                throw AppException.Forbidden("ليست لديك صلاحية لعرض إحصائيات هذا النموذج");
+        }
+        else if (!Tenant.IsSuperAdmin)
+        {
+            if (Tenant.CompanyId == null || Tenant.CompanyId != form.CompanyId)
+                throw AppException.Forbidden("ليست لديك صلاحية لعرض إحصائيات هذا النموذج");
+            if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView))
+                throw AppException.Forbidden("ليست لديك صلاحية لعرض إحصائيات هذا النموذج");
+        }
+
+        return await _share.GetPublicStatsAsync(token);
+    }
+}

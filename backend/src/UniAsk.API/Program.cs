@@ -109,6 +109,13 @@ var app = builder.Build();
 // Configure the HTTP request pipeline
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseSerilogRequestLogging(o => o.MessageTemplate = "{RequestMethod} {RequestPath} → {StatusCode} in {Elapsed:0.0} ms");
+// Never cache the SPA shell so a new deployment shows up immediately in browsers.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path == "/" || !Path.HasExtension(ctx.Request.Path))
+        ctx.Response.OnStarting(() => { ctx.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate"; return Task.CompletedTask; });
+    await next();
+});
 app.UseSwagger();
 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "UniAsk API v1"));
 

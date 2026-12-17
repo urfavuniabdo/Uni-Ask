@@ -13,17 +13,8 @@ namespace UniAsk.API.Controllers;
 public class PublicController : ControllerBase
 {
     private readonly PublicParticipationService _public;
-    private readonly FormShareService _share;
 
-    public PublicController(PublicParticipationService publicService, FormShareService share)
-    {
-        _public = publicService;
-        _share = share;
-    }
-
-    /// <summary>Read-only statistics of a single form. Scoped strictly by the form's stats token.</summary>
-    [HttpGet("stats/{token}")]
-    public async Task<PublicFormStatsDto> GetStats(string token) => await _share.GetPublicStatsAsync(token);
+    public PublicController(PublicParticipationService publicService) => _public = publicService;
 
     [HttpGet("forms/{token}")]
     public async Task<PublicFormDto> GetForm(string token) => await _public.GetPublicFormAsync(token);

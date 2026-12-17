@@ -58,7 +58,7 @@ export default function SharePanel({ formId, published }: { formId: string; publ
 
       <div className="card card-pad">
         <h3 style={{ fontSize: '0.95rem', marginBottom: 4 }}><BarChart3 size={16} style={{ verticalAlign: 'middle', marginInlineEnd: 5 }} />رابط الإحصائيات (لهذا النموذج فقط)</h3>
-        <p className="text-xs muted mb-2">رابط عام يعرض إحصائيات هذا النموذج فقط دون أي بيانات أخرى. يمكن إرساله لأي شخص في أي وقت.</p>
+        <p className="text-xs muted mb-2">يفتح صفحة إحصائيات هذا النموذج فقط، ويطلب اسم المستخدم وكلمة المرور الخاصة بمشرف الإحصائيات الظاهرين بالأسفل. يمكن إرساله في أي وقت.</p>
         <div className="input-group">
           <input className="input" dir="ltr" readOnly value={statsUrl} onClick={e => (e.target as HTMLInputElement).select()} />
           <CopyButton text={statsUrl} label="نسخ الرابط" />
