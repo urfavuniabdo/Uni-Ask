@@ -8,6 +8,7 @@ import {
 import { formsApi, questionsApi, taxonomyApi } from '../services/endpoints';
 import { useAuth } from '../state/AuthContext';
 import { Alert, Badge, ConfirmModal, CopyButton, EmptyState, Field, Modal, PageHeader, SkeletonRows, Switch, Tabs, useToast } from '../components/ui';
+import SharePanel from '../components/SharePanel';
 import {
   DIFFICULTY_LABEL, FIELD_KEY_LABEL, FORM_STATUS_COLOR, FORM_STATUS_LABEL, FORM_TYPE_LABEL, OPERATOR_LABEL, QUESTION_TYPES, QUESTION_TYPE_LABEL,
   questionTypeMeta, toLocalInput, fromLocalInput,
@@ -669,6 +670,7 @@ export default function FormBuilder() {
         { key: 'timing', label: 'الوقت والتنقل', icon: <Clock size={15} /> },
         { key: 'behavior', label: 'السلوك والعرض', icon: <SlidersHorizontal size={15} /> },
         { key: 'participants', label: 'بيانات المشاركين', icon: <Users size={15} /> },
+        { key: 'share', label: 'المشاركة والإحصائيات', icon: <Link2 size={15} /> },
       ]} />
 
       {tab === 'questions' && (
@@ -854,6 +856,8 @@ export default function FormBuilder() {
         </div>
       )}
 
+      {tab === 'share' && <SharePanel formId={form.id} published={form.status === 'Published'} />}
+
       {/* Type picker */}
       <Modal open={!!typePicker} title="اختر نوع السؤال" icon={<Plus size={18} />} onClose={() => setTypePicker(null)} size="wide">
         <div className="q-type-grid">
@@ -910,7 +914,8 @@ export default function FormBuilder() {
         footer={<><button className="btn btn-outline" onClick={() => setPublishedLink(null)}>إغلاق</button>{publishedLink && <button className="btn btn-primary" onClick={() => window.open(publishedLink, '_blank')}><ExternalLink size={15} />فتح الرابط</button>}</>}>
         <div className="text-sm muted mb-2">شارك هذا الرابط مع المشاركين — لا يحتاجون إلى حساب:</div>
         <div className="input-group"><input className="input" dir="ltr" readOnly value={publishedLink || ''} onClick={e => (e.target as HTMLInputElement).select()} /><CopyButton text={publishedLink || ''} /></div>
-        <div className="text-xs muted mt-2"><Link2 size={12} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} />يمكنك إدارة الرابط (تعطيله، تاريخ انتهاء، حد أقصى للمشاركات، QR) من صفحة النماذج.</div>
+        <div className="text-xs muted mt-2"><Link2 size={12} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} />رابط الإحصائيات وبيانات دخول مشرف الإحصائيات متاحة في تبويب «المشاركة والإحصائيات».</div>
+        <button className="btn btn-outline-brand btn-sm mt-2" onClick={() => { setPublishedLink(null); setTab('share'); }}><BarChart3 size={14} />عرض روابط المشاركة والإحصائيات</button>
       </Modal>
 
       {/* Preview modal */}

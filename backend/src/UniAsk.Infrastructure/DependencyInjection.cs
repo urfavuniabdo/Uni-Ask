@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<TaxonomyService>();
         services.AddScoped<QuestionBankService>();
         services.AddScoped<FormService>();
+        services.AddScoped<FormShareService>();
         services.AddScoped<PublicParticipationService>();
         services.AddScoped<SessionAdminService>();
         services.AddScoped<AnalyticsService>();

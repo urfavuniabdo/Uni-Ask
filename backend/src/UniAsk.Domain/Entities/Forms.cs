@@ -14,6 +14,13 @@ public class Form : BaseEntity, ITenantEntity
     public int? MaxResponses { get; set; }
     public bool AllowMultipleAttempts { get; set; } = false;
     public DateTime? PublishedAt { get; set; }
+    /// <summary>Opaque token for the public read-only statistics page of this form.</summary>
+    public string StatsToken { get; set; } = string.Empty;
+    /// <summary>Dedicated viewer account limited to this form (stats + responses only).</summary>
+    public string? ViewerUsername { get; set; }
+    public string? ViewerPassword { get; set; }
+    public Guid? ViewerUserId { get; set; }
+    public DateTime? ViewerCreatedAt { get; set; }
     public Guid? CurrentVersionId { get; set; }
     public Guid? CreatedByUserId { get; set; }
     public bool IsDeleted { get; set; }

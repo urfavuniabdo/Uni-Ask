@@ -33,8 +33,12 @@ public static class SystemRoles
     public const string CompanyAdmin = "CompanyAdmin";
     public const string DepartmentManager = "DepartmentManager";
     public const string Analyst = "Analyst";
+    /// <summary>System-only role for per-form viewer accounts. Never assignable to normal users.</summary>
+    public const string FormViewer = "FormViewer";
 
     public static readonly string[] CompanyRoleKeys = { CompanyAdmin, DepartmentManager, Analyst };
+
+    public static readonly string[] HiddenRoleKeys = { FormViewer };
 
     public static readonly Dictionary<string, string[]> DefaultPermissions = new()
     {
@@ -48,6 +52,10 @@ public static class SystemRoles
         {
             Permissions.FormsView, Permissions.ResponsesView, Permissions.AnalyticsView,
             Permissions.ReportsExport, Permissions.AuditView
+        },
+        [FormViewer] = new[]
+        {
+            Permissions.ResponsesView, Permissions.AnalyticsView
         }
     };
 }

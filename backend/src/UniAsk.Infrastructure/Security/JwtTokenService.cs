@@ -31,6 +31,7 @@ public class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
         if (isSuperAdmin) claims.Add(new Claim(ClaimTypes.Role, SystemRoles.SuperAdmin));
+        if (user.RestrictedFormId != null) claims.Add(new Claim("rform", user.RestrictedFormId.Value.ToString()));
 
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(

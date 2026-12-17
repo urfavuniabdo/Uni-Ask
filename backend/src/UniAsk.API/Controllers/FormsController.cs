@@ -13,11 +13,13 @@ namespace UniAsk.API.Controllers;
 public class FormsController : ApiBase
 {
     private readonly FormService _forms;
+    private readonly FormShareService _share;
     private readonly UniAskDbContext _db;
 
-    public FormsController(FormService forms, UniAskDbContext db)
+    public FormsController(FormService forms, FormShareService share, UniAskDbContext db)
     {
         _forms = forms;
+        _share = share;
         _db = db;
     }
 
@@ -93,6 +95,24 @@ public class FormsController : ApiBase
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.FormsEdit)) throw AppException.Forbidden();
         return await _forms.DuplicateAsync(id);
+    }
+
+    [HttpGet("{id:guid}/share")]
+    public async Task<FormShareDto> Share(Guid id)
+    {
+        await RequireCompanyAsync();
+        if (!await PermissionSvc.HasAsync(Permissions.FormsEdit) && !await PermissionSvc.HasAsync(Permissions.FormsPublish)) throw AppException.Forbidden();
+        if (Tenant.RestrictedFormId != null) throw AppException.Forbidden();
+        return await _share.GetShareAsync(id);
+    }
+
+    [HttpPost("{id:guid}/share/reset-password")]
+    public async Task<FormShareDto> ResetSharePassword(Guid id)
+    {
+        await RequireCompanyAsync();
+        if (!await PermissionSvc.HasAsync(Permissions.FormsEdit) && !await PermissionSvc.HasAsync(Permissions.FormsPublish)) throw AppException.Forbidden();
+        if (Tenant.RestrictedFormId != null) throw AppException.Forbidden();
+        return await _share.ResetViewerPasswordAsync(id);
     }
 
     [HttpDelete("{id:guid}")]

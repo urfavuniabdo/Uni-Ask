@@ -31,7 +31,9 @@ public class AuthService
         if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Password))
             throw AppException.BadRequest("البريد الإلكتروني وكلمة المرور مطلوبان");
 
-        var user = await _users.FindByEmailAsync(req.Email.Trim());
+        var login = req.Email.Trim();
+        // Accept either the account email or the short username (used by per-form viewer accounts).
+        var user = await _users.FindByEmailAsync(login) ?? await _users.FindByNameAsync(login);
         if (user == null || !user.IsActive || !await _users.CheckPasswordAsync(user, req.Password))
             throw AppException.Unauthorized("بيانات الدخول غير صحيحة");
 
@@ -139,7 +141,7 @@ public class AuthService
         }
 
         return new UserInfoDto(user.Id, user.Email ?? "", user.FullName, user.PhoneNumber, isSuper, activeCompanyId, activeRoleKey,
-            permissions.Distinct().OrderBy(p => p).ToArray(), companies);
+            permissions.Distinct().OrderBy(p => p).ToArray(), companies, user.RestrictedFormId);
     }
 
     public static string RoleDisplayName(string key) => key switch
@@ -148,6 +150,7 @@ public class AuthService
         SystemRoles.CompanyAdmin => "مدير الشركة",
         SystemRoles.DepartmentManager => "مدير قسم",
         SystemRoles.Analyst => "محلل بيانات",
+        SystemRoles.FormViewer => "مشرف إحصائيات",
         _ => key
     };
 }

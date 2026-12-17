@@ -65,6 +65,7 @@ public class TenantResolutionMiddleware
             if (Guid.TryParse(id, out var uid)) tenant.UserId = uid;
             tenant.UserName = context.User.Identity?.Name;
             tenant.IsSuperAdmin = context.User.HasClaim("superadmin", "true") || context.User.IsInRole("SuperAdmin");
+            if (Guid.TryParse(context.User.FindFirstValue("rform"), out var rform)) tenant.RestrictedFormId = rform;
         }
         var header = context.Request.Headers["X-Company-Id"].FirstOrDefault();
         if (Guid.TryParse(header, out var companyId)) tenant.CompanyId = companyId;

@@ -195,6 +195,10 @@ public class UniAskDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             e.Property(x => x.Title).HasMaxLength(300).IsRequired();
             e.Property(x => x.PublicToken).HasMaxLength(64).IsRequired();
             e.HasIndex(x => x.PublicToken).IsUnique();
+            e.Property(x => x.StatsToken).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.StatsToken);
+            e.Property(x => x.ViewerUsername).HasMaxLength(80);
+            e.Property(x => x.ViewerPassword).HasMaxLength(80);
             e.HasIndex(x => new { x.CompanyId, x.Status });
             e.HasIndex(x => new { x.CompanyId, x.Type });
             e.HasQueryFilter(x => !x.IsDeleted && x.CompanyId == TenantId);

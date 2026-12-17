@@ -6,7 +6,7 @@ namespace UniAsk.Application.Dtos;
 public record LoginRequest(string Email, string Password, Guid? CompanyId = null);
 public record RefreshRequest(string RefreshToken);
 public record CompanyMembershipDto(Guid CompanyId, string CompanyName, string CompanyCode, string? LogoUrl, string RoleKey, string RoleName, string Status);
-public record UserInfoDto(Guid Id, string Email, string FullName, string? PhoneNumber, bool IsSuperAdmin, Guid? ActiveCompanyId, string? ActiveRoleKey, string[] Permissions, CompanyMembershipDto[] Companies);
+public record UserInfoDto(Guid Id, string Email, string FullName, string? PhoneNumber, bool IsSuperAdmin, Guid? ActiveCompanyId, string? ActiveRoleKey, string[] Permissions, CompanyMembershipDto[] Companies, Guid? RestrictedFormId = null);
 public record AuthResponse(string AccessToken, string RefreshToken, DateTime ExpiresAt, UserInfoDto User);
 
 public record AssignmentDto(Guid CompanyId, string CompanyName, Guid RoleId, string RoleKey, string RoleName, bool IsActive, DateTime AssignedAt);
@@ -94,6 +94,17 @@ public record FormBuilderSaveRequest(string Title, string? Description, string T
 
 public record FormLinkUpdateRequest(bool? TokenEnabled, DateTime? TokenExpiresAt, int? MaxResponses, bool? AllowMultipleAttempts);
 public record PublishResultDto(bool Success, string[] Errors, string? PublicToken);
+
+// ───────────────────────── Form sharing / public stats ─────────────────────────
+public record FormShareDto(Guid FormId, string FormTitle, string FormType, string PublicToken, string StatsToken,
+    string? ViewerUsername, string? ViewerPassword, DateTime? ViewerCreatedAt);
+public record PublicOverviewDto(int TotalSessions, int CompletedSessions, int ActiveSessions, double CompletionRate,
+    double AbandonmentRate, double AvgCompletionSeconds, double? AvgQuizScore, ParticipationPointDto[] ParticipationByDay);
+public record PublicQuestionStatsDto(Guid FormQuestionId, string Title, string Type, int Views, int TotalAnswers,
+    double? AvgResponseSeconds, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected);
+public record PublicFormStatsDto(string Title, string? Description, string Type, string Status, DateTime? PublishedAt,
+    PublicOverviewDto Overview, PublicQuestionStatsDto[] Questions);
+public record FormQuestionBriefDto(Guid Id, string Title, string Type, int Order);
 
 // ───────────────────────── Public participation ─────────────────────────
 public record PublicOptionDto(Guid Id, string Text, string? Description, string? ImageUrl);

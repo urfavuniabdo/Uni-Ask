@@ -23,6 +23,7 @@ public class SessionsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.ResponsesView)) throw AppException.Forbidden();
+        if (Tenant.RestrictedFormId != null) formId = Tenant.RestrictedFormId.Value;
         return await _sessions.ListAsync(formId, status, departmentId, anonymous, from, to, search, page, pageSize);
     }
 
@@ -31,7 +32,9 @@ public class SessionsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.ResponsesView)) throw AppException.Forbidden();
-        return await _sessions.GetDetailAsync(id);
+        var detail = await _sessions.GetDetailAsync(id);
+        if (Tenant.RestrictedFormId != null && detail.FormId != Tenant.RestrictedFormId.Value) throw AppException.Forbidden();
+        return detail;
     }
 }
 
@@ -56,12 +59,21 @@ public class AnalyticsController : ApiBase
 {
     private readonly AnalyticsService _analytics;
     private readonly CompanyService _companies;
+    private readonly FormShareService _share;
+    private readonly UniAskDbContext _db;
 
-    public AnalyticsController(AnalyticsService analytics, CompanyService companies)
+    public AnalyticsController(AnalyticsService analytics, CompanyService companies, FormShareService share, UniAskDbContext db)
     {
         _analytics = analytics;
         _companies = companies;
+        _share = share;
+        _db = db;
     }
+
+    /// <summary>Form-scoped viewers can only ever query stats of their own form.</summary>
+    private AnalyticsFilter Scoped(string? formId, string? formType, string? from, string? to,
+        string? departmentId, string? categoryId, string? anonymous, string? status)
+        => ToFilter(Tenant.RestrictedFormId != null ? Tenant.RestrictedFormId.Value.ToString() : formId, formType, from, to, departmentId, categoryId, anonymous, status);
 
     private static AnalyticsFilter ToFilter(string? formId, string? formType, string? from, string? to, string? departmentId, string? categoryId, string? anonymous, string? status)
     {
@@ -76,7 +88,7 @@ public class AnalyticsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
-        return await _analytics.GetOverviewAsync(ToFilter(formId, formType, from, to, departmentId, categoryId, anonymous, status));
+        return await _analytics.GetOverviewAsync(Scoped(formId, formType, from, to, departmentId, categoryId, anonymous, status));
     }
 
     [HttpGet("departments")]
@@ -85,7 +97,7 @@ public class AnalyticsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
-        return await _analytics.GetDepartmentsAsync(ToFilter(formId, formType, from, to, departmentId, categoryId, anonymous, status));
+        return await _analytics.GetDepartmentsAsync(Scoped(formId, formType, from, to, departmentId, categoryId, anonymous, status));
     }
 
     [HttpGet("categories")]
@@ -94,7 +106,7 @@ public class AnalyticsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
-        return await _analytics.GetCategoriesAsync(ToFilter(formId, formType, from, to, departmentId, categoryId, anonymous, status));
+        return await _analytics.GetCategoriesAsync(Scoped(formId, formType, from, to, departmentId, categoryId, anonymous, status));
     }
 
     [HttpGet("questions/{id:guid}")]
@@ -103,7 +115,21 @@ public class AnalyticsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
-        return await _analytics.GetQuestionAnalyticsAsync(id, ToFilter(formId, null, from, to, departmentId, null, anonymous, status));
+        if (Tenant.RestrictedFormId != null)
+        {
+            var ownerFormId = await _db.FormQuestions.AsNoTracking().Where(q => q.Id == id)
+                .Join(_db.FormVersions.AsNoTracking(), q => q.FormVersionId, v => v.Id, (q, v) => (Guid?)v.FormId).FirstOrDefaultAsync();
+            if (ownerFormId != Tenant.RestrictedFormId) throw AppException.Forbidden();
+        }
+        return await _analytics.GetQuestionAnalyticsAsync(id, Scoped(formId, null, from, to, departmentId, null, anonymous, status));
+    }
+
+    [HttpGet("form-questions")]
+    public async Task<FormQuestionBriefDto[]> FormQuestions([FromQuery] Guid? formId)
+    {
+        await RequireCompanyAsync();
+        if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
+        return await _share.GetFormQuestionsAsync(formId);
     }
 
     [HttpGet("emerging")]
@@ -111,6 +137,7 @@ public class AnalyticsController : ApiBase
     {
         await RequireCompanyAsync();
         if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
+        if (Tenant.RestrictedFormId != null) return Array.Empty<EmergingIssueDto>();
         return await _analytics.GetEmergingIssuesAsync();
     }
 

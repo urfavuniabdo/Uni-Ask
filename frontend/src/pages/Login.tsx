@@ -14,17 +14,19 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const homeFor = (u: { restrictedFormId?: string | null } | null) => (u?.restrictedFormId ? '/my-stats' : '/dashboard');
+
   React.useEffect(() => {
-    if (user) navigate('/dashboard', { replace: true });
+    if (user) navigate(homeFor(user), { replace: true });
   }, [user, navigate]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) { setError('يرجى إدخال البريد الإلكتروني وكلمة المرور'); return; }
+    if (!email.trim() || !password) { setError('يرجى إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور'); return; }
     setBusy(true); setError('');
     try {
-      await login(email, password);
-      navigate('/dashboard', { replace: true });
+      const me = await login(email, password);
+      navigate(homeFor(me), { replace: true });
     } catch (err: any) {
       setError(err?.message || 'فشل تسجيل الدخول');
     } finally {
@@ -68,10 +70,10 @@ export default function Login() {
           {error && <Alert kind="error">{error}</Alert>}
           <form onSubmit={submit} className="auth-form">
             <div className="field">
-              <label>البريد الإلكتروني</label>
+              <label>البريد الإلكتروني أو اسم المستخدم</label>
               <div className="auth-input">
                 <Mail size={16} />
-                <input className="input" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@company.com" autoComplete="username" dir="ltr" />
+                <input className="input" type="text" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@company.com أو form-xxxx" autoComplete="username" dir="ltr" />
               </div>
             </div>
             <div className="field">

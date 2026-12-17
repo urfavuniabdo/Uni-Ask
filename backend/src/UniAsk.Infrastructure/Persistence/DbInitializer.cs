@@ -24,8 +24,8 @@ public static class DbInitializer
         if (!await roleManager.RoleExistsAsync(SystemRoles.SuperAdmin))
             await roleManager.CreateAsync(new AppRole { Name = SystemRoles.SuperAdmin, Description = "مدير عام المنصة" });
 
-        // System company role templates
-        foreach (var key in SystemRoles.CompanyRoleKeys)
+        // System company role templates (including the hidden per-form viewer role)
+        foreach (var key in SystemRoles.CompanyRoleKeys.Concat(SystemRoles.HiddenRoleKeys))
         {
             var role = await db.CompanyRoles.IgnoreQueryFilters().FirstOrDefaultAsync(r => r.CompanyId == null && r.Key == key);
             if (role == null)
@@ -33,7 +33,7 @@ public static class DbInitializer
                 role = new CompanyRole
                 {
                     CompanyId = null, Key = key, IsSystem = true,
-                    Name = key switch { SystemRoles.CompanyAdmin => "مدير الشركة", SystemRoles.DepartmentManager => "مدير قسم", _ => "محلل بيانات" },
+                    Name = key switch { SystemRoles.CompanyAdmin => "مدير الشركة", SystemRoles.DepartmentManager => "مدير قسم", SystemRoles.FormViewer => "مشرف إحصائيات", _ => "محلل بيانات" },
                     Description = "دور نظامي"
                 };
                 db.CompanyRoles.Add(role);

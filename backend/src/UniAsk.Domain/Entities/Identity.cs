@@ -45,6 +45,8 @@ public class AppUser : IdentityUser<Guid>
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }
+    /// <summary>When set, the user can only see stats/responses of this single form.</summary>
+    public Guid? RestrictedFormId { get; set; }
     public List<UserCompanyAssignment> Assignments { get; set; } = new();
 }
 

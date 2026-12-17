@@ -7,5 +7,7 @@ public interface ITenantContext
     Guid? UserId { get; set; }
     string? UserName { get; set; }
     bool IsSuperAdmin { get; set; }
+    /// <summary>Set for dedicated form viewer accounts; limits all data access to this form.</summary>
+    Guid? RestrictedFormId { get; set; }
     string? IpAddress { get; set; }
 }

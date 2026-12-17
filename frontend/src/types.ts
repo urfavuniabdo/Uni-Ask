@@ -28,6 +28,7 @@ export interface CompanyMembership {
 export interface UserInfo {
   id: string; email: string; fullName: string; phoneNumber?: string | null; isSuperAdmin: boolean;
   activeCompanyId?: string | null; activeRoleKey?: string | null; permissions: string[]; companies: CompanyMembership[];
+  restrictedFormId?: string | null;
 }
 export interface AuthResponse { accessToken: string; refreshToken: string; expiresAt: string; user: UserInfo; }
 export interface AssignmentDto { companyId: string; companyName: string; roleId: string; roleKey: string; roleName: string; isActive: boolean; assignedAt: string; }
@@ -127,6 +128,25 @@ export interface FormBuilderDto {
 export type FormBuilderSaveRequest = Omit<FormBuilderDto, 'id' | 'status' | 'publicToken' | 'tokenEnabled' | 'tokenExpiresAt' | 'maxResponses' | 'allowMultipleAttempts' | 'currentVersionId' | 'workingVersionId' | 'workingVersionNumber' | 'publishedAt' | 'createdAt' | 'type'> & { type: FormType };
 export interface PublishResult { success: boolean; errors: string[]; publicToken?: string | null; }
 export interface FormLinkUpdateRequest { tokenEnabled?: boolean | null; tokenExpiresAt?: string | null; maxResponses?: number | null; allowMultipleAttempts?: boolean | null; }
+export interface FormShareDto {
+  formId: string; formTitle: string; formType: FormType; publicToken: string; statsToken: string;
+  viewerUsername?: string | null; viewerPassword?: string | null; viewerCreatedAt?: string | null;
+}
+export interface PublicStatsOverview {
+  totalSessions: number; completedSessions: number; activeSessions: number; completionRate: number;
+  abandonmentRate: number; avgCompletionSeconds: number; avgQuizScore?: number | null;
+  participationByDay: { date: string; started: number; completed: number }[];
+}
+export interface PublicQuestionStats {
+  formQuestionId: string; title: string; type: QuestionType; views: number; totalAnswers: number;
+  avgResponseSeconds?: number | null; distribution: { label: string; count: number; percent: number }[];
+  mostSelected?: string | null; leastSelected?: string | null;
+}
+export interface PublicFormStats {
+  title: string; description?: string | null; type: FormType; status: string; publishedAt?: string | null;
+  overview: PublicStatsOverview; questions: PublicQuestionStats[];
+}
+export interface FormQuestionBrief { id: string; title: string; type: QuestionType; order: number; }
 
 // ── Public participation ──
 export interface PublicOption { id: string; text: string; description?: string | null; imageUrl?: string | null; }

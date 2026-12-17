@@ -20,6 +20,8 @@ import Reports from './pages/Reports';
 import AuditLogs from './pages/AuditLogs';
 import SettingsPage from './pages/SettingsPage';
 import PublicForm from './pages/PublicForm';
+import PublicStats from './pages/PublicStats';
+import RestrictedStats from './pages/RestrictedStats';
 import Forbidden from './pages/Forbidden';
 import { PageLoader } from './components/ui';
 
@@ -37,18 +39,26 @@ function RequirePerm({ perm, any, children }: { perm?: string; any?: string[]; c
   return <>{children}</>;
 }
 
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user?.restrictedFormId ? '/my-stats' : '/dashboard'} replace />;
+}
+
 export default function App() {
   const { user, loading } = useAuth();
   return (
     <Routes>
       {/* Public participation (no auth) */}
       <Route path="/forms/:token" element={<PublicForm />} />
+      {/* Public read-only stats for a single form (no auth) */}
+      <Route path="/stats/:token" element={<PublicStats />} />
 
       <Route path="/login" element={<Login />} />
 
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<HomeRedirect />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/my-stats" element={<RequirePerm perm="analytics.view"><RestrictedStats /></RequirePerm>} />
         <Route path="/companies" element={<RequirePerm perm="__super__"><Companies /></RequirePerm>} />
         <Route path="/users" element={<RequirePerm perm="__super__"><UsersPage /></RequirePerm>} />
         <Route path="/forms" element={<RequirePerm perm="forms.view"><FormsList /></RequirePerm>} />
@@ -67,7 +77,7 @@ export default function App() {
         <Route path="/forbidden" element={<Forbidden />} />
       </Route>
 
-      <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
+      <Route path="*" element={<Navigate to={user ? (user.restrictedFormId ? '/my-stats' : '/dashboard') : '/login'} replace />} />
     </Routes>
   );
 }

@@ -26,13 +26,15 @@ public class FormService
     private readonly IAuditService _audit;
     private readonly QuestionBankService _questions;
     private readonly IConfiguration _config;
+    private readonly FormShareService _share;
 
-    public FormService(UniAskDbContext db, IAuditService audit, QuestionBankService questions, IConfiguration config)
+    public FormService(UniAskDbContext db, IAuditService audit, QuestionBankService questions, IConfiguration config, FormShareService share)
     {
         _db = db;
         _audit = audit;
         _questions = questions;
         _config = config;
+        _share = share;
     }
 
     public string PublicBaseUrl => (_config["App:PublicBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
@@ -138,10 +140,13 @@ public class FormService
         title = (title ?? "").Trim();
         if (title.Length < 2) throw AppException.BadRequest("عنوان النموذج مطلوب");
         var company = await _db.Companies.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(c => c.Id == _db.TenantId);
-        var form = new Form { CompanyId = _db.TenantId, Title = title, Description = description, Type = formType, Status = FormStatus.Draft, PublicToken = TokenGenerator.NewToken(), AllowMultipleAttempts = false };
+        var form = new Form { CompanyId = _db.TenantId, Title = title, Description = description, Type = formType, Status = FormStatus.Draft, PublicToken = TokenGenerator.NewToken(), StatsToken = TokenGenerator.NewToken(18), AllowMultipleAttempts = false };
         var version = NewDefaultVersion(form, 1, company);
         form.Versions.Add(version);
         _db.Forms.Add(form);
+        await _db.SaveChangesAsync();
+        // Create the stats link token and the dedicated viewer account (stats + responses of this form only).
+        await _share.EnsureAsync(form);
         await _db.SaveChangesAsync();
         await _audit.LogAsync("Form.Created", "Form", form.Id.ToString(), $"إنشاء نموذج {(formType == FormType.Quiz ? "اختبار" : "استبيان")}: {title}");
         return await GetBuilderAsync(form.Id);
@@ -595,11 +600,14 @@ public class FormService
         var copy = new Form
         {
             CompanyId = source.CompanyId, Title = source.Title + " (نسخة)", Description = source.Description, Type = source.Type,
-            Status = FormStatus.Draft, PublicToken = TokenGenerator.NewToken(), AllowMultipleAttempts = source.AllowMultipleAttempts, MaxResponses = source.MaxResponses
+            Status = FormStatus.Draft, PublicToken = TokenGenerator.NewToken(), StatsToken = TokenGenerator.NewToken(18),
+            AllowMultipleAttempts = source.AllowMultipleAttempts, MaxResponses = source.MaxResponses
         };
         var version = CloneVersionForNewForm(sourceWorking, copy.Id, copy.CompanyId);
         copy.Versions.Add(version);
         _db.Forms.Add(copy);
+        await _db.SaveChangesAsync();
+        await _share.EnsureAsync(copy);
         await _db.SaveChangesAsync();
         await _audit.LogAsync("Form.Duplicated", "Form", copy.Id.ToString(), $"نسخ النموذج {source.Title}");
         return await GetBuilderAsync(copy.Id);

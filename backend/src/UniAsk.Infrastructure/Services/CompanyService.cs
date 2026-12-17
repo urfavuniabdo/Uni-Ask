@@ -179,7 +179,8 @@ public class CompanyService
     public async Task<RoleDto[]> GetRolesAsync(Guid companyId)
     {
         var roles = await _db.CompanyRoles.Include(r => r.Permissions).AsNoTracking()
-            .Where(r => r.CompanyId == null || r.CompanyId == companyId).OrderBy(r => r.IsSystem ? 0 : 1).ThenBy(r => r.Name).ToListAsync();
+            .Where(r => (r.CompanyId == null || r.CompanyId == companyId) && !SystemRoles.HiddenRoleKeys.Contains(r.Key))
+            .OrderBy(r => r.IsSystem ? 0 : 1).ThenBy(r => r.Name).ToListAsync();
         return roles.Select(r => new RoleDto(r.Id, r.Key, r.Name, r.Description, r.IsSystem, r.CompanyId,
             r.Permissions.Select(p => p.Permission).OrderBy(p => p).ToArray())).ToArray();
     }

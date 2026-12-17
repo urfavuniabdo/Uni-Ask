@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BarChart3, Calendar, CheckCircle2, Copy, Edit3, ExternalLink, Eye, FileText, Link2, Pause, Play, Plus,
-  QrCode, RefreshCw, Search, Trash2, XCircle, Download, Files, Clock,
+  QrCode, RefreshCw, Search, Share2, Trash2, XCircle, Download, Files, Clock,
 } from 'lucide-react';
 import { formsApi } from '../services/endpoints';
 import { useAuth } from '../state/AuthContext';
 import { Alert, Badge, ConfirmModal, CopyButton, EmptyState, Field, Modal, PageHeader, Pagination, SkeletonRows, Switch, useToast } from '../components/ui';
+import SharePanel from '../components/SharePanel';
 import {
   FORM_STATUS_COLOR, FORM_STATUS_LABEL, FORM_TYPE_LABEL, fmtDate, toLocalInput, fromLocalInput,
   type FormBuilderDto, type FormListItemDto, type FormListResult, type FormStatus,
@@ -30,6 +31,7 @@ export default function FormsList() {
   const [linkForm, setLinkForm] = useState<FormBuilderDto | null>(null);
   const [link, setLink] = useState({ tokenEnabled: true, tokenExpiresAt: '', maxResponses: '', allowMultipleAttempts: false });
   const [qr, setQr] = useState<{ form: FormListItemDto; url: string } | null>(null);
+  const [shareForm, setShareForm] = useState<FormListItemDto | null>(null);
   const qrUrlRef = useRef<string | null>(null);
 
   // Sync search param from topbar
@@ -189,6 +191,7 @@ export default function FormsList() {
                         <div className="actions">
                           {hasPerm('forms.edit') && <button className="btn btn-soft btn-sm" onClick={() => navigate(`/forms/${f.id}/builder`)} title="منشئ النموذج"><Edit3 size={14} />تحرير</button>}
                           {f.status === 'Published' && <button className="btn btn-outline btn-sm btn-icon" title="معاينة الرابط العام" onClick={() => window.open(publicLink(f.publicToken), '_blank')}><ExternalLink size={14} /></button>}
+                          {(hasPerm('forms.edit') || hasPerm('forms.publish')) && <button className="btn btn-outline btn-sm btn-icon" title="روابط المشاركة والإحصائيات" onClick={() => setShareForm(f)}><Share2 size={14} /></button>}
                           {f.status === 'Published' && <button className="btn btn-outline btn-sm btn-icon" title="إدارة الرابط العام" onClick={() => openLink(f)}><Link2 size={14} /></button>}
                           {f.status === 'Published' && <button className="btn btn-outline btn-sm btn-icon" title="رمز QR" onClick={() => showQr(f)}><QrCode size={14} /></button>}
                           {(f.status === 'Published' || f.status === 'Paused') && <button className="btn btn-outline btn-sm btn-icon" title="التحليلات" onClick={() => navigate(`/analytics?formId=${f.id}`)}><BarChart3 size={14} /></button>}
@@ -244,6 +247,12 @@ export default function FormsList() {
             </div>
           </>
         )}
+      </Modal>
+
+      {/* Share & stats modal */}
+      <Modal open={!!shareForm} title={`المشاركة والإحصائيات — ${shareForm?.title || ''}`} icon={<Share2 size={18} />} onClose={() => setShareForm(null)} size="wide"
+        footer={<button className="btn btn-outline" onClick={() => setShareForm(null)}>إغلاق</button>}>
+        {shareForm && <SharePanel formId={shareForm.id} published={shareForm.status === 'Published'} />}
       </Modal>
 
       {/* QR modal */}

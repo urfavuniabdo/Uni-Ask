@@ -5,7 +5,7 @@ import type {
   EmergingIssue, FinalizeImportRequest, FinalizeImportResult, FormBuilderDto, FormBuilderSaveRequest, FormLinkUpdateRequest, FormListItemDto,
   FormListResult, ImportJobDetail, ImportJobListItem, ImportDraft, ImportDraftUpdateRequest, LiveStats, OverviewDto, PagedResult,
   PlatformStats, PublishResult, QuestionAnalytics, QuestionDto, QuestionListResult, QuestionUpsertRequest, RoleDto, SessionDetail, SessionListItem,
-  TagDto, UserDto, UserInfo, AiSettings, DepartmentUpsertRequest, AuditLogItem,
+  TagDto, UserDto, UserInfo, AiSettings, DepartmentUpsertRequest, AuditLogItem, FormShareDto, FormQuestionBrief, PublicFormStats,
 } from '../types';
 
 const qs = (params: Record<string, string | number | boolean | undefined | null>) => {
@@ -97,6 +97,13 @@ export const formsApi = {
   duplicate: (id: string) => api<FormBuilderDto>(`/api/forms/${id}/duplicate`, { method: 'POST' }),
   remove: (id: string) => api(`/api/forms/${id}`, { method: 'DELETE' }),
   qrUrl: (id: string, baseUrl: string) => api<Blob>(`/api/forms/${id}/qr${qs({ baseUrl })}`, { responseType: 'blob' }),
+  share: (id: string) => api<FormShareDto>(`/api/forms/${id}/share`),
+  resetSharePassword: (id: string) => api<FormShareDto>(`/api/forms/${id}/share/reset-password`, { method: 'POST' }),
+};
+
+// ── Public stats (no login; scoped by the form's stats token) ──
+export const publicStatsApi = {
+  get: (token: string) => api<PublicFormStats>(`/api/public/stats/${encodeURIComponent(token)}`, { raw: true }),
 };
 
 // ── Sessions / Live / Analytics / Reports / Audit ──
@@ -114,6 +121,7 @@ export const analyticsApi = {
   question: (formQuestionId: string, q: AnalyticsQuery = {}) => api<QuestionAnalytics>(`/api/analytics/questions/${formQuestionId}${qs(q as any)}`),
   emerging: () => api<EmergingIssue[]>('/api/analytics/emerging'),
   compare: () => api<CompanyComparison[]>('/api/analytics/compare'),
+  formQuestions: (formId?: string) => api<FormQuestionBrief[]>(`/api/analytics/form-questions${qs({ formId })}`),
 };
 
 export const reportsApi = {

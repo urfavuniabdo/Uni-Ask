@@ -16,6 +16,7 @@ interface NavGroup { key: string; label: string; items: NavItem[] }
 interface Notice { id: string; title: string; text: string; meta: string; tone: 'amber' | 'teal' | 'red' }
 
 const ROUTE_LABELS: { prefix: string; title: string }[] = [
+  { prefix: '/my-stats', title: 'إحصائيات النموذج' },
   { prefix: '/dashboard', title: 'لوحة التحكم' },
   { prefix: '/companies', title: 'الشركات' },
   { prefix: '/users', title: 'المستخدمون والصلاحيات' },
@@ -181,8 +182,14 @@ export default function Layout() {
   const activeCompany = companyOptions.find(c => c.companyId === session.company) || null;
   const crumb = crumbFor(location.pathname);
   const pageTitle = crumb;
+  const restricted = !!user.restrictedFormId;
 
-  const groups: NavGroup[] = [
+  const groups: NavGroup[] = restricted ? [
+    {
+      key: 'work', label: 'مساحة العمل',
+      items: [{ to: '/my-stats', label: 'إحصائيات النموذج', icon: <BarChart3 />, show: true }],
+    },
+  ] : [
     {
       key: 'work', label: 'مساحة العمل',
       items: [
@@ -216,13 +223,13 @@ export default function Layout() {
     },
   ].filter(g => g.items.length > 0);
 
-  const canCreate = hasPerm('forms.edit');
-  const mobileBottom: NavItem[] = [
+  const canCreate = !restricted && hasPerm('forms.edit');
+  const mobileBottom: NavItem[] = (restricted ? [] : [
     { to: '/dashboard', label: 'الرئيسية', icon: <LayoutDashboard />, show: true, end: true },
     { to: '/forms', label: 'المكتبة', icon: <FileText />, show: hasAnyPerm('forms.view') },
     { to: '/responses', label: 'الردود', icon: <ClipboardList />, show: hasAnyPerm('responses.view', 'participants.view') },
     { to: '/analytics', label: 'التحليلات', icon: <BarChart3 />, show: hasPerm('analytics.view') },
-  ].filter(n => n.show).slice(0, 4);
+  ]).filter(n => n.show).slice(0, 4);
 
   const showTip = (text: string, e: React.MouseEvent<HTMLElement>) => {
     if (!collapsed) return;
@@ -315,11 +322,13 @@ export default function Layout() {
                 )}
               </div>
 
-              <form className="topbar-search-v2" onSubmit={e => { e.preventDefault(); if (q.trim()) navigate(`/forms?q=${encodeURIComponent(q.trim())}`); }}>
-                <Search size={15} />
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث في مكتبة النماذج…" aria-label="بحث" />
-                <kbd>⌘K</kbd>
-              </form>
+              {!restricted && (
+                <form className="topbar-search-v2" onSubmit={e => { e.preventDefault(); if (q.trim()) navigate(`/forms?q=${encodeURIComponent(q.trim())}`); }}>
+                  <Search size={15} />
+                  <input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث في مكتبة النماذج…" aria-label="بحث" />
+                  <kbd>⌘K</kbd>
+                </form>
+              )}
 
               {canCreate && (
                 <button className="btn btn-primary btn-sm quick-create" onClick={() => navigate('/forms/new')}><PlusCircle size={15} /><span>إنشاء نموذج</span></button>

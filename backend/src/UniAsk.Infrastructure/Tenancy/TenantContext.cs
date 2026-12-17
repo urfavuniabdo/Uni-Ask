@@ -8,5 +8,6 @@ public class TenantContext : ITenantContext
     public Guid? UserId { get; set; }
     public string? UserName { get; set; }
     public bool IsSuperAdmin { get; set; }
+    public Guid? RestrictedFormId { get; set; }
     public string? IpAddress { get; set; }
 }

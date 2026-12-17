@@ -10,7 +10,7 @@ interface AuthContextValue {
   loading: boolean;
   theme: Theme;
   toggleTheme: () => void;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<UserInfo>;
   logout: () => Promise<void>;
   switchCompany: (companyId: string) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -88,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       me = await api<UserInfo>('/api/auth/me', { companyId: targetCompany || undefined });
     } catch { /* fall back to login payload */ }
     setUser(me);
+    return me;
   }, []);
 
   const logout = useCallback(async () => {
