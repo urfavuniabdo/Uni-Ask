@@ -43,7 +43,6 @@ export default function Login() {
         </div>
         <div className="auth-showcase-copy">
           <span className="auth-eyebrow">الاستبيانات والاختبارات الذكية</span>
-          <h1>افهم مؤسستك<br />بقرارات أوضح.</h1>
           <p>ابنِ الاختبارات والاستبيانات، اجمع الردود لحظة بلحظة، وحوّل النتائج إلى رؤى قابلة للتنفيذ — كل ذلك في مساحة عمل واحدة آمنة.</p>
         </div>
         <div className="auth-showcase-grid">
