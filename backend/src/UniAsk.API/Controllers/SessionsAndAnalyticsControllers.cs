@@ -60,14 +60,28 @@ public class AnalyticsController : ApiBase
     private readonly AnalyticsService _analytics;
     private readonly CompanyService _companies;
     private readonly FormShareService _share;
+    private readonly ExportService _export;
     private readonly UniAskDbContext _db;
 
-    public AnalyticsController(AnalyticsService analytics, CompanyService companies, FormShareService share, UniAskDbContext db)
+    public AnalyticsController(AnalyticsService analytics, CompanyService companies, FormShareService share, ExportService export, UniAskDbContext db)
     {
         _analytics = analytics;
         _companies = companies;
         _share = share;
+        _export = export;
         _db = db;
+    }
+
+    /// <summary>Excel sheet of one form's responses (columns = questions, rows = participants). Restricted viewers only get their own form.</summary>
+    [HttpGet("form-export")]
+    public async Task<IActionResult> FormExport([FromQuery] Guid? formId)
+    {
+        await RequireCompanyAsync();
+        if (!await PermissionSvc.HasAsync(Permissions.AnalyticsView)) throw AppException.Forbidden();
+        var fid = Tenant.RestrictedFormId ?? formId;
+        if (fid == null || fid == Guid.Empty) throw AppException.BadRequest("اختر نموذجًا أولًا لتصدير شيت Excel");
+        var file = await _export.ExportFormGridAsync(fid.Value);
+        return File(file.Content, file.ContentType, file.FileName);
     }
 
     /// <summary>Form-scoped viewers can only ever query stats of their own form.</summary>

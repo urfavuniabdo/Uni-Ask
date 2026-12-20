@@ -4,7 +4,7 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  AlertTriangle, BarChart3, Building2, CheckCircle2, Clock, FileText, Filter, Gauge, HelpCircle, RefreshCw, TrendingDown,
+  AlertTriangle, BarChart3, Building2, CheckCircle2, Clock, FileSpreadsheet, FileText, Filter, Gauge, HelpCircle, RefreshCw, TrendingDown,
   TrendingUp, Users, XCircle, PieChart as PieIcon, ListChecks,
 } from 'lucide-react';
 import { analyticsApi, formsApi, taxonomyApi } from '../services/endpoints';
@@ -40,6 +40,7 @@ export default function Analytics() {
   const [cats, setCats] = useState<CategoryAnalytics[]>([]);
   const [emerging, setEmerging] = useState<EmergingIssue[]>([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
 
   const [catDetail, setCatDetail] = useState<CategoryAnalytics | null>(null);
@@ -95,11 +96,28 @@ export default function Analytics() {
   const topCats = [...cats].sort((a, b) => b.weightedNegative - a.weightedNegative).slice(0, 8).map(c => ({ name: c.name, 'وزن السلبي': c.weightedNegative, 'نسبة السلبية': Number(c.negativeRate.toFixed(1)) }));
   const hasFilters = !!(formId || formType || from || to || departmentId || categoryFilter);
 
+  const exportFormExcel = async () => {
+    if (!formId) return;
+    setExporting(true);
+    try {
+      await analyticsApi.formExportExcel(formId, forms.find(f => f.id === formId)?.title);
+      toast.success('تم تنزيل شيت Excel');
+    } catch (e: any) { toast.error(e?.message || 'فشل التصدير'); }
+    finally { setExporting(false); }
+  };
+
   return (
     <>
       <PageHeader title="التحليلات" icon={<BarChart3 size={22} />}
         sub="تحليل الأداء التنظيمي حسب الإدارة والتصنيف والسؤال — يكشف المشكلات والاتجاهات والفجوات التدريبية"
-        actions={<button className="btn btn-outline" onClick={load}><RefreshCw size={16} />تحديث</button>} />
+        actions={<>
+          {formId && (
+            <button className="btn btn-outline-brand" disabled={exporting} title="تنزيل شيت Excel بأسئلة النموذج المحدد في الأعمدة والمشاركين في الصفوف" onClick={exportFormExcel}>
+              <FileSpreadsheet size={16} />{exporting ? '...' : 'تصدير شيت Excel'}
+            </button>
+          )}
+          <button className="btn btn-outline" onClick={load}><RefreshCw size={16} />تحديث</button>
+        </>} />
 
       {/* Filters */}
       <div className="card card-pad mb-3">

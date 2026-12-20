@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using UniAsk.Application.Dtos;
 using UniAsk.Domain;
@@ -563,5 +564,68 @@ public class BusinessRulesTests
         var full = await app.PublicFormAsync(token);
         Assert.Equal("maxed", full.GetProperty("availability").GetString());
         await app.StartPublicSessionAsync(token, anonymous: false, fullName: "علي", phone: "0101234567", departmentId: departmentId, expected: 409);
+    }
+
+    [Fact]
+    public async Task FormResponsesExcel_SheetHasTitleQuestionsColumnsAndParticipantRows()
+    {
+        var (app, company, admin) = await SetupAsync();
+        using var lease = app;
+        var (formId, _) = await app.CreateFormAsync(admin, company, "استبيان الرضا الوظيفي", "Survey");
+        var body = TestApp.BuilderBody("استبيان الرضا الوظيفي", "Survey", new object[]
+        {
+            TestApp.Question("ما رأيك في بيئة العمل؟", "SingleChoice", 0, options: TestApp.SurveyOptions("سيئة", "جيدة", "ممتازة")),
+            TestApp.Question("اقترح تحسينًا", "LongText", 1, required: false)
+        }, allowAnonymous: true, allowUnanswered: false);
+        var token = await app.SaveAndPublishAsync(admin, company, formId, body);
+
+        var pf = await app.PublicFormAsync(token);
+        var q1 = TestApp.FindQuestion(pf, "ما رأيك في بيئة العمل؟");
+        var q2 = TestApp.FindQuestion(pf, "اقترح تحسينًا");
+        var (st, _) = await app.StartPublicSessionAsync(token, anonymous: true);
+        await app.SavePublicAnswerAsync(st, q1.GetProperty("id").GetGuid(), new { selectedOptionIds = new[] { TestApp.OptionIdByText(q1, "جيدة") } });
+        await app.SavePublicAnswerAsync(st, q2.GetProperty("id").GetGuid(), new { text = "تدريب أكثر" });
+        await app.SubmitPublicSessionAsync(st);
+
+        var res = await app.RawAsync(admin, company, HttpMethod.Get, $"/api/analytics/form-export?formId={formId}");
+        Assert.Equal(200, (int)res.StatusCode);
+        Assert.Contains("spreadsheetml", res.Content.Headers.ContentType?.MediaType);
+        var bytes = await res.Content.ReadAsByteArrayAsync();
+        using var wb = new XLWorkbook(new MemoryStream(bytes));
+        var ws = wb.Worksheets.First();
+        Assert.Equal("استبيان الرضا الوظيفي", ws.Cell(1, 1).GetString());
+        Assert.Equal("المشارك / المستخدم", ws.Cell(2, 1).GetString());
+        Assert.Equal("ما رأيك في بيئة العمل؟", ws.Cell(2, 2).GetString());
+        Assert.Equal("اقترح تحسينًا", ws.Cell(2, 3).GetString());
+        Assert.Contains("مجهول", ws.Cell(3, 1).GetString());
+        Assert.Equal("جيدة", ws.Cell(3, 2).GetString());
+        Assert.Equal("تدريب أكثر", ws.Cell(3, 3).GetString());
+
+        // The per-form stats page export works with the stats token too.
+        var share = await app.SendAsync(admin, company, HttpMethod.Get, $"/api/forms/{formId}/share");
+        var statsRes = await app.RawAsync(admin, company, HttpMethod.Get, $"/api/form-stats/{share.GetProperty("statsToken").GetString()}/export");
+        Assert.Equal(200, (int)statsRes.StatusCode);
+    }
+
+    [Fact]
+    public async Task Form_With_PastEndAt_ShowsEndedAvailability_And_BlocksSessions()
+    {
+        var (app, company, admin) = await SetupAsync();
+        using var lease = app;
+        var (formId, _) = await app.CreateFormAsync(admin, company, "استبيان مغلق", "Survey");
+        var body = TestApp.BuilderBody("استبيان مغلق", "Survey", new object[]
+        {
+            TestApp.Question("سؤال", "LongText", 0, required: false)
+        }, allowAnonymous: true);
+        body["endAt"] = DateTime.UtcNow.AddMinutes(-5);
+        var token = await app.SaveAndPublishAsync(admin, company, formId, body);
+
+        var pf = await app.PublicFormAsync(token);
+        Assert.Equal("ended", pf.GetProperty("availability").GetString());
+        await app.StartPublicSessionAsync(token, anonymous: true, expected: 409);
+
+        // The dashboard statistics stay available after the end date.
+        var stats = await app.SendAsync(admin, company, HttpMethod.Get, $"/api/analytics/overview?formId={formId}");
+        Assert.True(stats.TryGetProperty("totalSessions", out _));
     }
 }

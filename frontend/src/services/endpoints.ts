@@ -101,9 +101,18 @@ export const formsApi = {
   resetSharePassword: (id: string) => api<FormShareDto>(`/api/forms/${id}/share/reset-password`, { method: 'POST' }),
 };
 
+const excelFileName = (title?: string) => {
+  const clean = (title || 'استجابات-النموذج').replace(/[\\/:*?"<>|]/g, '_').trim().slice(0, 100);
+  return `${clean || 'responses'}.xlsx`;
+};
+
 // ── Form stats (requires login: per-form viewer account or company admin) ──
 export const formStatsApi = {
   get: (token: string) => api<PublicFormStats>(`/api/form-stats/${encodeURIComponent(token)}`),
+  async exportExcel(token: string, title?: string) {
+    const blob = await api<Blob>(`/api/form-stats/${encodeURIComponent(token)}/export`, { responseType: 'blob' });
+    downloadBlob(blob, excelFileName(title));
+  },
 };
 
 // ── Sessions / Live / Analytics / Reports / Audit ──
@@ -122,6 +131,10 @@ export const analyticsApi = {
   emerging: () => api<EmergingIssue[]>('/api/analytics/emerging'),
   compare: () => api<CompanyComparison[]>('/api/analytics/compare'),
   formQuestions: (formId?: string) => api<FormQuestionBrief[]>(`/api/analytics/form-questions${qs({ formId })}`),
+  async formExportExcel(formId?: string, title?: string) {
+    const blob = await api<Blob>(`/api/analytics/form-export${qs({ formId })}`, { responseType: 'blob' });
+    downloadBlob(blob, excelFileName(title));
+  },
 };
 
 export const reportsApi = {

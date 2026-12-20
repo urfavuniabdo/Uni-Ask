@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BarChart3, CheckCircle2, Clock, ClipboardList, FileText, Gauge, HelpCircle, ListChecks, RefreshCw, TrendingDown, Users } from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock, ClipboardList, FileSpreadsheet, FileText, Gauge, HelpCircle, ListChecks, RefreshCw, TrendingDown, Users } from 'lucide-react';
 import { analyticsApi, sessionsApi } from '../services/endpoints';
 import { Alert, Badge, EmptyState, KpiCard, PageHeader, SkeletonCards, SkeletonRows, Tabs, useToast } from '../components/ui';
 import {
@@ -18,6 +18,7 @@ export default function RestrictedStats() {
   const [sessions, setSessions] = useState<SessionListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [qLoading, setQLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -43,12 +44,23 @@ export default function RestrictedStats() {
   }, [qId]);
 
   const refresh = () => { load(); toast.info('تم تحديث البيانات'); };
+  const exportExcel = async () => {
+    setExporting(true);
+    try { await analyticsApi.formExportExcel(); toast.success('تم تنزيل شيت Excel'); }
+    catch (e: any) { toast.error(e?.message || 'فشل التصدير'); }
+    finally { setExporting(false); }
+  };
 
   return (
     <>
       <PageHeader title="إحصائيات النموذج" icon={<BarChart3 size={22} />}
         sub="عرض إحصائيات وردود النموذج المرتبط بحسابك فقط"
-        actions={<button className="btn btn-outline" onClick={refresh}><RefreshCw size={16} />تحديث</button>} />
+        actions={<>
+          <button className="btn btn-outline-brand" disabled={exporting} title="تنزيل شيت Excel بأسئلة النموذج في الأعمدة والمشاركين في الصفوف" onClick={exportExcel}>
+            <FileSpreadsheet size={16} />{exporting ? '...' : 'تصدير شيت Excel'}
+          </button>
+          <button className="btn btn-outline" onClick={refresh}><RefreshCw size={16} />تحديث</button>
+        </>} />
 
       {error && <Alert kind="error">{error}</Alert>}
 

@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { BarChart3, CheckCircle2, Clock, Eye, EyeOff, FileText, Gauge, HelpCircle, Lock, LogOut, TrendingDown, UserRound, Users } from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock, Eye, EyeOff, FileSpreadsheet, FileText, Gauge, HelpCircle, Lock, LogOut, TrendingDown, UserRound, Users } from 'lucide-react';
 import { formStatsApi } from '../services/endpoints';
 import { useAuth } from '../state/AuthContext';
-import { Alert, Badge, EmptyState, KpiCard, PageLoader } from '../components/ui';
+import { Alert, Badge, EmptyState, KpiCard, PageLoader, useToast } from '../components/ui';
 import { FORM_STATUS_COLOR, FORM_STATUS_LABEL, FORM_TYPE_LABEL, QUESTION_TYPE_LABEL, fmtDuration, fmtNumber, type PublicFormStats } from '../types';
 
 /** Login-gated statistics page for a single form (/stats/:token). */
 export default function PublicStats() {
   const { token } = useParams<{ token: string }>();
   const { user, loading: authLoading, login, logout } = useAuth();
+  const toast = useToast();
 
   const [data, setData] = useState<PublicFormStats | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [errorStatus, setErrorStatus] = useState<number>(0);
@@ -139,6 +141,15 @@ export default function PublicStats() {
         </div>
         <div className="row" style={{ gap: 8, marginInlineStart: 'auto' }}>
           <span className="text-xs muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UserRound size={13} />{user.fullName}</span>
+          <button className="btn btn-outline btn-sm" disabled={exporting} title="تنزيل شيت Excel بأسئلة النموذج في الأعمدة والمشاركين في الصفوف"
+            onClick={async () => {
+              setExporting(true);
+              try { await formStatsApi.exportExcel(token || '', data.title); toast.success('تم تنزيل شيت Excel'); }
+              catch (e: any) { toast.error(e?.message || 'فشل التصدير'); }
+              finally { setExporting(false); }
+            }}>
+            <FileSpreadsheet size={14} />{exporting ? '...' : 'تصدير Excel'}
+          </button>
           <button className="btn btn-outline btn-sm" onClick={async () => { await logout(); }}><LogOut size={14} />خروج</button>
         </div>
       </div>

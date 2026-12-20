@@ -4,13 +4,13 @@ import {
   AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock,
   FileText, FileUp, Loader2, RefreshCw, Send, ShieldCheck, Upload, X,
 } from 'lucide-react';
-import { api, errMsg } from '../services/api';
+import { api, errMsg, ApiError } from '../services/api';
 import { BrandMark } from '../components/BrandLogo';
 import type {
   FormQuestionCondition, HeartbeatResponse, PublicAnswerState, PublicForm as PublicFormDto,
   PublicParticipantField, PublicQuestion, PublicResult, PublicSessionState, SaveAnswerRequest,
 } from '../types';
-import { FIELD_KEY_LABEL, fmtDuration } from '../types';
+import { FIELD_KEY_LABEL, fmtDateTime, fmtDuration } from '../types';
 
 type Phase = 'loading' | 'error' | 'welcome' | 'identity' | 'questions' | 'review' | 'done';
 
@@ -346,6 +346,8 @@ export default function PublicForm() {
       if (res.state.status === 'InProgress') setPhase('questions');
     } catch (e) {
       setError(errMsg(e));
+      // The form may have just closed (end date reached): reload to show the formal "duration ended" screen.
+      if (e instanceof ApiError && e.status === 409) void loadForm();
     } finally { setBusy(false); }
   };
 
@@ -497,16 +499,39 @@ export default function PublicForm() {
   }
 
   if (phase === 'error' || !form) {
+    const availability = form?.availability;
+    const ended = availability === 'ended';
+    const notStarted = availability === 'notstarted';
+    const infoOnly = ended || notStarted;
+    const kind = form?.type === 'Quiz' ? 'الاختبار' : 'الاستبيان';
+    const title = ended
+      ? (form?.type === 'Quiz' ? 'انتهت مدة الاختبار' : 'انتهت مدة الاستبيان')
+      : notStarted ? `لم يبدأ ${kind} بعد` : 'تعذر فتح النموذج';
+    const text = ended
+      ? `شكرًا لاهتمامك. انتهت المدة المحددة لهذا ${kind}${form?.endAt ? ` في ${fmtDateTime(form.endAt)}` : ''}، ولم يعد استقبال الإجابات متاحًا.`
+      : notStarted
+        ? `لم يحن موعد فتح ${kind} بعد. سيكون متاحًا بدءًا من ${form?.startAt ? fmtDateTime(form.startAt) : 'الموعد المحدد'}. يرجى المحاولة لاحقًا.`
+        : (loadError || 'الرابط غير صالح أو انتهت صلاحيته.');
     return (
-      <div className="public-page">
+      <div className="public-page" style={form ? { ['--brand' as any]: form.primaryColor || undefined } : undefined}>
         <div className="backdrop"><div className="orb" /></div>
-        <div className="public-shell" style={{ paddingTop: '14vh' }}>
+        <div className="public-shell" style={infoOnly ? undefined : { paddingTop: '14vh' }}>
+          {infoOnly && form && (
+            <div className="public-header">
+              <span className="public-logo-fallback platform"><BrandMark /></span>
+              <div className="grow">
+                <div className="fw-800" style={{ fontSize: '1.02rem' }}>{form.title}</div>
+                <div className="text-xs muted">{kind} · UniAsk</div>
+              </div>
+            </div>
+          )}
           <div className="public-card text-center">
             <div className="empty">
-              <span className="ico"><AlertCircle size={28} /></span>
-              <h4>تعذر فتح النموذج</h4>
-              <p>{loadError || 'الرابط غير صالح أو انتهت صلاحيته.'}</p>
-              <button className="btn btn-outline mt-2" onClick={() => void loadForm()}><RefreshCw size={15} /> إعادة المحاولة</button>
+              <span className="ico">{infoOnly ? <Clock size={28} /> : <AlertCircle size={28} />}</span>
+              <h4>{title}</h4>
+              <p style={{ whiteSpace: 'pre-line' }}>{text}</p>
+              {infoOnly && <p className="text-xs muted">إذا كنت تعتقد أن هذا خطأ، تواصل مع من أرسل لك الرابط.</p>}
+              {!infoOnly && <button className="btn btn-outline mt-2" onClick={() => void loadForm()}><RefreshCw size={15} /> إعادة المحاولة</button>}
             </div>
           </div>
         </div>
@@ -572,8 +597,11 @@ export default function PublicForm() {
         <p className="public-desc" style={{ whiteSpace: 'pre-line' }}>
           {form.welcomeMessage || form.description || 'نشكر لك مشاركتك. يرجى الإجابة عن الأسئلة بصدق وتركيز.'}
         </p>
-        {form.startAt && form.endAt && (
-          <p className="text-xs muted mt-2">متاح من {new Date(form.startAt).toLocaleDateString('ar-EG')} حتى {new Date(form.endAt).toLocaleDateString('ar-EG')}</p>
+        {(form.startAt || form.endAt) && (
+          <p className="text-xs muted mt-2">
+            {form.startAt && form.endAt ? `متاح من ${fmtDateTime(form.startAt)} حتى ${fmtDateTime(form.endAt)}`
+              : form.endAt ? `يُغلق في ${fmtDateTime(form.endAt)}` : `يبدأ في ${fmtDateTime(form.startAt)}`}
+          </p>
         )}
         <div className="public-nav">
           <span />

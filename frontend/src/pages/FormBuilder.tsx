@@ -11,7 +11,7 @@ import { Alert, Badge, ConfirmModal, CopyButton, EmptyState, Field, Modal, PageH
 import SharePanel from '../components/SharePanel';
 import {
   DIFFICULTY_LABEL, FIELD_KEY_LABEL, FORM_STATUS_COLOR, FORM_STATUS_LABEL, FORM_TYPE_LABEL, OPERATOR_LABEL, QUESTION_TYPES, QUESTION_TYPE_LABEL,
-  questionTypeMeta, toLocalInput, fromLocalInput,
+  questionTypeMeta, toLocalInput, fromLocalInput, fmtDateTime,
   type CategoryDto, type ConditionOperator, type FormBuilderDto, type FormBuilderSaveRequest, type FormQuestionDto, type FormSectionDto,
   type OptionDto, type QuestionListResult, type QuestionType,
 } from '../types';
@@ -731,11 +731,18 @@ export default function FormBuilder() {
               </Field>
             </div>
             <div className="divider" />
-            <h3 style={{ fontSize: '0.95rem', marginBottom: 10 }}>فترة السماح الزمنية للنشر</h3>
+            <h3 style={{ fontSize: '0.95rem', marginBottom: 10 }}>موعد البدء والإغلاق التلقائي</h3>
             <div className="form-grid">
               <Field label="تاريخ ووقت البدء" hint="اتركه فارغًا للبدء فور النشر"><input className="input" type="datetime-local" value={toLocalInput(form.startAt)} onChange={e => patch({ startAt: fromLocalInput(e.target.value) })} /></Field>
-              <Field label="تاريخ ووقت الانتهاء" hint="اتركه فارغًا لعدم التحديد"><input className="input" type="datetime-local" value={toLocalInput(form.endAt)} onChange={e => patch({ endAt: fromLocalInput(e.target.value) })} /></Field>
+              <Field label="تاريخ ووقت الإغلاق التلقائي" hint="عند وصول هذا الموعد يتوقف استقبال الإجابات وتظهر للمشارك رسالة أن المدة انتهت"><input className="input" type="datetime-local" value={toLocalInput(form.endAt)} onChange={e => patch({ endAt: fromLocalInput(e.target.value) })} /></Field>
             </div>
+            {form.endAt && (
+              <Alert kind={form.status === 'Published' ? 'warn' : 'info'}>
+                <b>موعد الإغلاق:</b> {fmtDateTime(form.endAt)} — {form.status === 'Published'
+                  ? <>لتطبيق الموعد (أو أي تغيير عليه) على الرابط المنشور اضغط <b>«حفظ ونشر التغييرات»</b>. بعد الموعد يرى من يفتح الرابط رسالة أن المدة انتهت، وتبقى لوحة الإحصائيات والردود كما هي.</>
+                  : <>يُطبَّق عند نشر النموذج.</>}
+              </Alert>
+            )}
             {form.startAt && new Date(form.startAt) > new Date() && <Alert kind="info">عند النشر قبل تاريخ البدء ستتحول حالة النموذج إلى «مجدول» تلقائيًا.</Alert>}
           </div>
         </div>

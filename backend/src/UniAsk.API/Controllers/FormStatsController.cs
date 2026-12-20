@@ -16,16 +16,17 @@ namespace UniAsk.API.Controllers;
 public class FormStatsController : ApiBase
 {
     private readonly FormShareService _share;
+    private readonly ExportService _export;
     private readonly UniAskDbContext _db;
 
-    public FormStatsController(FormShareService share, UniAskDbContext db)
+    public FormStatsController(FormShareService share, ExportService export, UniAskDbContext db)
     {
         _share = share;
+        _export = export;
         _db = db;
     }
 
-    [HttpGet("{token}")]
-    public async Task<PublicFormStatsDto> Get(string token)
+    private async Task<Guid> ResolveAuthorizedFormAsync(string token)
     {
         if (string.IsNullOrWhiteSpace(token)) throw AppException.NotFound("رابط الإحصائيات غير صالح");
         var form = await _db.Forms.IgnoreQueryFilters().AsNoTracking()
@@ -47,6 +48,23 @@ public class FormStatsController : ApiBase
                 throw AppException.Forbidden("ليست لديك صلاحية لعرض إحصائيات هذا النموذج");
         }
 
+        return form.Id;
+    }
+
+    [HttpGet("{token}")]
+    public async Task<PublicFormStatsDto> Get(string token)
+    {
+        var formId = await ResolveAuthorizedFormAsync(token);
+        _ = formId;
         return await _share.GetPublicStatsAsync(token);
+    }
+
+    /// <summary>Excel sheet of the form responses: form title as heading, one column per question, one row per participant.</summary>
+    [HttpGet("{token}/export")]
+    public async Task<IActionResult> Export(string token)
+    {
+        var formId = await ResolveAuthorizedFormAsync(token);
+        var file = await _export.ExportFormGridAsync(formId);
+        return File(file.Content, file.ContentType, file.FileName);
     }
 }

@@ -30,15 +30,193 @@ public class ExportService
     private readonly UniAskDbContext _db;
     private readonly SessionAdminService _sessions;
     private readonly AnalyticsService _analytics;
+    private readonly ITenantContext _tenant;
     private readonly string _pdfFont;
 
-    public ExportService(UniAskDbContext db, SessionAdminService sessions, AnalyticsService analytics, IConfiguration config)
+    public ExportService(UniAskDbContext db, SessionAdminService sessions, AnalyticsService analytics, ITenantContext tenant, IConfiguration config)
     {
         _db = db;
         _sessions = sessions;
         _analytics = analytics;
+        _tenant = tenant;
         _pdfFont = config["Export:PdfFontFamily"] ?? "Segoe UI";
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+    }
+
+    // ───────────── Per-form responses sheet (rows = participants, columns = questions) ─────────────
+    /// <summary>Builds a single-sheet Excel workbook for one form: title row = form title, then one column per question and one row per response.</summary>
+    public async Task<ExportFile> ExportFormGridAsync(Guid formId)
+    {
+        var form = await _db.Forms.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(f => f.Id == formId && !f.IsDeleted)
+                   ?? throw AppException.NotFound("النموذج غير موجود");
+
+        var prevCompany = _tenant.CompanyId;
+        _tenant.CompanyId = form.CompanyId;
+        try
+        {
+            var versionId = form.CurrentVersionId;
+            if (versionId == null)
+                versionId = await _db.FormVersions.AsNoTracking().Where(v => v.FormId == formId)
+                    .OrderByDescending(v => v.VersionNumber).Select(v => (Guid?)v.Id).FirstOrDefaultAsync();
+
+            var questionColumns = new List<(Guid Id, string Title)>();
+            if (versionId != null)
+            {
+                var currentQuestions = await _db.FormQuestions.AsNoTracking()
+                    .Where(q => q.FormVersionId == versionId.Value)
+                    .OrderBy(q => q.Order)
+                    .Select(q => new { q.Id, Title = q.TitleOverride ?? q.QuestionVersion!.Title })
+                    .ToListAsync();
+                questionColumns.AddRange(currentQuestions.Select(q => (q.Id, (string)q.Title)));
+            }
+
+            var sessions = await _db.FormSessions.AsNoTracking()
+                .Include(s => s.Participant)
+                .Where(s => s.FormId == formId && (s.Status == SessionStatus.Submitted || s.Status == SessionStatus.Expired))
+                .OrderBy(s => s.StartedAt).ThenBy(s => s.AttemptNumber)
+                .ToListAsync();
+
+            var sessionIds = sessions.Select(s => s.Id).ToList();
+            var answers = sessionIds.Count == 0
+                ? new List<SessionAnswer>()
+                : await _db.SessionAnswers.AsNoTracking().Where(a => sessionIds.Contains(a.SessionId) && a.IsAnswered).ToListAsync();
+
+            // Keep answers recorded against questions of older versions as extra columns at the end.
+            var knownIds = questionColumns.Select(c => c.Id).ToHashSet();
+            var extraIds = answers.Select(a => a.FormQuestionId).Where(id => !knownIds.Contains(id)).Distinct().ToList();
+            if (extraIds.Count > 0)
+            {
+                var extraQuestions = await _db.FormQuestions.AsNoTracking().Where(q => extraIds.Contains(q.Id))
+                    .Select(q => new { q.Id, Title = q.TitleOverride ?? q.QuestionVersion!.Title, q.Order }).ToListAsync();
+                questionColumns.AddRange(extraQuestions.OrderBy(q => q.Order).Select(q => (q.Id, (string)(q.Title + " (إصدار سابق)"))));
+            }
+
+            var choices = sessionIds.Count == 0
+                ? new List<AnswerChoice>()
+                : await _db.AnswerChoices.AsNoTracking().Where(c => sessionIds.Contains(c.SessionId)).ToListAsync();
+            var choiceOptionIds = choices.Select(c => c.QuestionOptionId).Distinct().ToList();
+            var optionTexts = choiceOptionIds.Count == 0
+                ? new Dictionary<Guid, string>()
+                : await _db.QuestionOptions.AsNoTracking().Where(o => choiceOptionIds.Contains(o.Id)).ToDictionaryAsync(o => o.Id, o => o.Text);
+
+            var displayByAnswer = new Dictionary<(Guid, Guid), string>();
+            if (sessionIds.Count > 0)
+            {
+                var versions = await _db.AnswerVersions.AsNoTracking()
+                    .Where(v => sessionIds.Contains(v.SessionId) && v.DisplayValue != null)
+                    .Select(v => new { v.SessionId, v.FormQuestionId, v.VersionNumber, v.DisplayValue })
+                    .ToListAsync();
+                foreach (var g in versions.GroupBy(v => (v.SessionId, v.FormQuestionId)))
+                    displayByAnswer[g.Key] = g.OrderByDescending(x => x.VersionNumber).First().DisplayValue!;
+            }
+
+            var answerBySession = answers.GroupBy(a => a.SessionId).ToDictionary(g => g.Key, g => g.ToDictionary(a => a.FormQuestionId));
+            var choiceByAnswer = choices.GroupBy(c => c.SessionAnswerId).ToDictionary(g => g.Key, g => g.Select(c => c.QuestionOptionId).ToList());
+
+            using var wb = new XLWorkbook();
+            var ws = wb.Worksheets.Add(SafeSheetName(form.Title, 1));
+            ws.RightToLeft = true;
+            var colCount = Math.Max(1, questionColumns.Count + 1);
+
+            // Row 1: form title as the sheet heading.
+            ws.Cell(1, 1).Value = string.IsNullOrWhiteSpace(form.Title) ? "استجابات النموذج" : form.Title;
+            if (colCount > 1) ws.Range(1, 1, 1, colCount).Merge();
+            var heading = ws.Cell(1, 1);
+            heading.Style.Font.Bold = true;
+            heading.Style.Font.FontSize = 15;
+            heading.Style.Font.FontColor = XLColor.FromHtml("#1e40af");
+            heading.Style.Fill.BackgroundColor = XLColor.FromHtml("#eff6ff");
+            heading.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            heading.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            heading.Style.Alignment.WrapText = false;
+            ws.Row(1).Height = 26;
+
+            // Row 2: headers (participant/user first, then one column per question).
+            ws.Cell(2, 1).Value = "المشارك / المستخدم";
+            for (var i = 0; i < questionColumns.Count; i++)
+                ws.Cell(2, i + 2).Value = string.IsNullOrWhiteSpace(questionColumns[i].Title) ? $"سؤال {i + 1}" : questionColumns[i].Title;
+            for (var c = 1; c <= colCount; c++)
+            {
+                var cell = ws.Cell(2, c);
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#e7f0fe");
+                cell.Style.Font.FontColor = XLColor.FromHtml("#2563eb");
+                cell.Style.Alignment.WrapText = true;
+                cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            }
+
+            // Rows 3+: one row per response.
+            var rowIndex = 3;
+            foreach (var s in sessions)
+            {
+                ws.Cell(rowIndex, 1).SetValue(ParticipantLabel(s));
+                answerBySession.TryGetValue(s.Id, out var map);
+                for (var qi = 0; qi < questionColumns.Count; qi++)
+                {
+                    var text = "";
+                    if (map != null && map.TryGetValue(questionColumns[qi].Id, out var a))
+                    {
+                        if (displayByAnswer.TryGetValue((s.Id, questionColumns[qi].Id), out var dv) && !string.IsNullOrWhiteSpace(dv)) text = dv;
+                        else if (a.NumericValue != null) text = a.NumericValue.Value.ToString("0.####", CultureInfo.InvariantCulture);
+                        else if (!string.IsNullOrWhiteSpace(a.AnswerText)) text = a.AnswerText!;
+                        else if (a.BoolValue != null) text = a.BoolValue.Value ? "نعم" : "لا";
+                        else if (choiceByAnswer.TryGetValue(a.Id, out var optIds))
+                            text = string.Join("، ", optIds.Select(id => optionTexts.GetValueOrDefault(id, "")).Where(x => x.Length > 0));
+                    }
+                    if (text.Length > 0 && "=+-@".Contains(text[0])) text = "'" + text;
+                    if (text.Length > 32000) text = text[..32000];
+                    ws.Cell(rowIndex, qi + 2).SetValue(text);
+                }
+                rowIndex++;
+            }
+            if (sessions.Count > 0)
+            {
+                ws.Range(3, 1, rowIndex - 1, colCount).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
+                ws.Range(3, 1, rowIndex - 1, 1).Style.Font.Bold = true;
+            }
+
+            ws.SheetView.FreezeRows(2);
+            ws.Columns().AdjustToContents(1, Math.Min(ws.LastRowUsed()?.RowNumber() ?? 2, 150));
+            foreach (var col in ws.Columns(1, colCount))
+            {
+                if (col.Width > 58) col.Width = 58;
+                else if (col.Width < 14) col.Width = 14;
+            }
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            var baseName = SafeFileName(string.IsNullOrWhiteSpace(form.Title) ? "استجابات-النموذج" : form.Title);
+            return new ExportFile(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", baseName + ".xlsx");
+        }
+        finally
+        {
+            _tenant.CompanyId = prevCompany;
+        }
+    }
+
+    private static string ParticipantLabel(FormSession s)
+    {
+        if (s.Participant != null)
+        {
+            var p = s.Participant;
+            var name = p.FullName?.Trim();
+            var empId = p.EmployeeId?.Trim();
+            if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(empId)) return $"{name} ({empId})";
+            if (!string.IsNullOrWhiteSpace(name)) return name!;
+            if (!string.IsNullOrWhiteSpace(empId)) return empId!;
+            if (!string.IsNullOrWhiteSpace(p.Email)) return p.Email!.Trim();
+            if (!string.IsNullOrWhiteSpace(p.Phone)) return p.Phone!.Trim();
+            return "مشارك";
+        }
+        return string.IsNullOrWhiteSpace(s.AnonymousId) ? "مشارك مجهول" : $"مجهول ({s.AnonymousId})";
+    }
+
+    private static string SafeFileName(string name)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var clean = new string(name.Where(ch => !invalid.Contains(ch) && ch != '\r' && ch != '\n').ToArray()).Trim().TrimEnd('.');
+        if (clean.Length == 0) clean = "uniask-responses";
+        return clean.Length > 100 ? clean[..100] : clean;
     }
 
     public async Task<ExportFile> ExportAsync(string type, string format, string? formId, string? from, string? to, Guid? sessionId)
