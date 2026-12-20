@@ -1,26 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  AlertTriangle, BarChart3, Building2, CheckCircle2, Clock, FileSpreadsheet, FileText, Filter, Gauge, HelpCircle, RefreshCw, TrendingDown,
+  AlertTriangle, BarChart3, Building2, CheckCircle2, ClipboardList, Clock, Eye, FileSpreadsheet, FileText, Filter, Gauge, HelpCircle, RefreshCw, TrendingDown,
   TrendingUp, Users, XCircle, PieChart as PieIcon, ListChecks,
 } from 'lucide-react';
-import { analyticsApi, formsApi, taxonomyApi } from '../services/endpoints';
+import { analyticsApi, formsApi, sessionsApi, taxonomyApi } from '../services/endpoints';
 import { useAuth } from '../state/AuthContext';
-import { Alert, Badge, EmptyState, Field, KpiCard, Modal, PageHeader, SkeletonCards, SkeletonRows, useToast } from '../components/ui';
+import { Alert, Badge, EmptyState, Field, KpiCard, Modal, PageHeader, Pagination, SkeletonCards, SkeletonRows, useToast } from '../components/ui';
 import {
-  DIFFICULTY_LABEL, QUESTION_TYPE_LABEL, fmtDuration, fmtNumber,
+  DIFFICULTY_LABEL, QUESTION_TYPE_LABEL, SESSION_STATUS_COLOR, SESSION_STATUS_LABEL, fmtDateTime, fmtDuration, fmtNumber,
   type AnalyticsQuery, type CategoryAnalytics, type CategoryDto, type CompanyComparison, type DepartmentAnalytics,
-  type DepartmentDto, type EmergingIssue, type FormBuilderDto, type FormListItemDto, type OverviewDto, type QuestionAnalytics,
+  type DepartmentDto, type EmergingIssue, type FormBuilderDto, type FormListItemDto, type OverviewDto, type PagedResult,
+  type QuestionAnalytics, type SessionDetail as SessionDetailType, type SessionListItem,
 } from '../types';
 
 const PALETTE = ['#2563eb', '#f97316', '#3d7f8f', '#b08a3e', '#a34d63', '#2f7d63', '#8a6f4d', '#4d6b82', '#6b7f5e', '#9a5b45'];
 
 export default function Analytics() {
   const toast = useToast();
+  const navigate = useNavigate();
   const { isSuperAdmin, hasPerm } = useAuth();
+  const canReview = hasPerm('responses.view');
   const [sp, setSp] = useSearchParams();
 
   const [forms, setForms] = useState<FormListItemDto[]>([]);
@@ -50,6 +53,18 @@ export default function Analytics() {
   const [qId, setQId] = useState('');
   const [qData, setQData] = useState<QuestionAnalytics | null>(null);
   const [qLoading, setQLoading] = useState(false);
+
+  // Responses review (single or group)
+  const [reviewRows, setReviewRows] = useState<PagedResult<SessionListItem> | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewStatus, setReviewStatus] = useState('');
+  const [reviewSelected, setReviewSelected] = useState<string[]>([]);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [reviewLoadingDetail, setReviewLoadingDetail] = useState(false);
+  const [reviewDetails, setReviewDetails] = useState<SessionDetailType[]>([]);
+  const [reviewError, setReviewError] = useState('');
 
   useEffect(() => {
     formsApi.list({ pageSize: 100 }).then(r => setForms(r.items)).catch(() => {});
@@ -90,6 +105,40 @@ export default function Analytics() {
     analyticsApi.question(qId, { formId: formId || undefined, from: from || undefined, to: to || undefined, departmentId: departmentId || undefined })
       .then(setQData).catch(() => setQData(null)).finally(() => setQLoading(false));
   }, [qId, formId, from, to, departmentId]);
+
+  const loadReview = useCallback(async () => {
+    if (!formId || !canReview) { setReviewRows(null); return; }
+    setReviewLoading(true);
+    try {
+      setReviewRows(await sessionsApi.list({ formId, status: reviewStatus || undefined, page: reviewPage, pageSize: 10 }));
+    } catch { setReviewRows(null); }
+    finally { setReviewLoading(false); }
+  }, [formId, reviewStatus, reviewPage, canReview]);
+  useEffect(() => { const t = setTimeout(loadReview, 150); return () => clearTimeout(t); }, [loadReview]);
+  useEffect(() => { setReviewPage(1); setReviewSelected([]); }, [formId, reviewStatus]);
+
+  const toggleReview = (id: string) => {
+    setReviewSelected(prev => {
+      if (prev.includes(id)) return prev.filter(x => x !== id);
+      if (prev.length >= 50) { toast.info('الحد الأقصى للمراجعة الجماعية 50 رد في المرة'); return prev; }
+      return [...prev, id];
+    });
+  };
+  const reviewPageItems = reviewRows?.items || [];
+  const allReviewPageSelected = reviewPageItems.length > 0 && reviewPageItems.every(s => reviewSelected.includes(s.id));
+  const toggleAllReviewPage = () => {
+    const ids = reviewPageItems.map(s => s.id);
+    setReviewSelected(prev => allReviewPageSelected ? prev.filter(x => !ids.includes(x)) : Array.from(new Set([...prev, ...ids])).slice(0, 50));
+  };
+  const openReview = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    setReviewOpen(true); setReviewCount(ids.length); setReviewLoadingDetail(true); setReviewError(''); setReviewDetails([]);
+    try {
+      setReviewDetails(await Promise.all(ids.slice(0, 50).map(id => sessionsApi.get(id))));
+      setReviewCount(Math.min(ids.length, 50));
+    } catch (e: any) { setReviewError(e?.message || 'فشل تحميل الردود'); }
+    finally { setReviewLoadingDetail(false); }
+  };
 
   const trend = (overview?.participationByDay || []).map(p => ({ date: p.date.slice(5), بدأت: p.started, مكتملة: p.completed }));
   const typeBars = (overview?.byType || []).map(t => ({ name: t.type === 'Quiz' ? 'اختبارات' : 'استبيانات', نماذج: t.forms, جلسات: t.sessions, مكتملة: t.completed }));
@@ -149,8 +198,8 @@ export default function Analytics() {
         <>
           <div className="kpi-grid">
             <KpiCard tone="blue" icon={<FileText />} label="جلسات في النطاق" value={overview.totalSessions} hint={`${overview.publishedForms} نموذج منشور من ${overview.totalForms}`} />
-            <KpiCard tone="green" icon={<CheckCircle2 />} label="ردود مكتملة" value={overview.completedSessions} hint={`نسبة الإكمال ${fmtNumber(overview.completionRate, 1)}%`} />
-            <KpiCard tone="amber" icon={<TrendingDown />} label="نسبة الترك" value={`${fmtNumber(overview.abandonmentRate, 1)}%`} hint="جلسات غير مكتملة" />
+            <KpiCard tone="green" icon={<CheckCircle2 />} label="ردود مكتملة" value={overview.completedSessions} hint={`نسبة الإكمال ${fmtNumber(overview.completionRate, 1)}% (${overview.completedSessions} من ${overview.finishedSessions ?? overview.totalSessions} جلسة منتهية)`} />
+            <KpiCard tone="amber" icon={<TrendingDown />} label="نسبة الترك" value={`${fmtNumber(overview.abandonmentRate, 1)}%`} hint={`${overview.abandonedSessions ?? 0} جلسة متروكة من ${overview.finishedSessions ?? overview.totalSessions} · ${overview.expiredSessions ?? 0} منتهية الصلاحية`} />
             <KpiCard tone="purple" icon={<Clock />} label="متوسط وقت الإكمال" value={fmtDuration(overview.avgCompletionSeconds)} hint="للجلسات المكتملة" />
             <KpiCard tone="teal" icon={<Gauge />} label="متوسط درجة الاختبارات" value={overview.avgQuizScore != null ? `${fmtNumber(overview.avgQuizScore, 1)}%` : '—'} hint="للاختبارات المقيّمة" />
             <KpiCard tone="red" icon={<Users />} label="المشاركون" value={overview.totalParticipants} hint={`${overview.activeSessions} جلسة نشطة الآن`} />
@@ -222,17 +271,18 @@ export default function Analytics() {
                       <td className="num">{d.avgSurveyRating != null ? `${fmtNumber(d.avgSurveyRating, 2)} / 5` : '—'}</td>
                       <td>
                         <div className="progress green" style={{ height: 6, width: 80 }}><span style={{ width: `${Math.min(100, d.positiveRate)}%` }} /></div>
-                        <span className="text-xs muted num">{fmtNumber(d.positiveRate, 1)}%</span>
+                        <span className="text-xs muted num">{fmtNumber(d.positiveRate, 1)}% ({d.positiveCount ?? 0} من {(d.positiveCount ?? 0) + (d.neutralCount ?? 0) + (d.negativeCount ?? 0)})</span>
                       </td>
                       <td>
                         <Badge color={d.negativeRate >= 40 ? 'red' : d.negativeRate >= 20 ? 'amber' : 'green'}>{fmtNumber(d.negativeRate, 1)}%</Badge>
+                        <div className="text-xs muted num mt-1">{d.negativeCount ?? 0} إجابة سلبية</div>
                       </td>
                       <td className="num">{d.flaggedAnswers}</td>
                       <td style={{ maxWidth: 280 }}>
                         <div className="row-wrap">
                           {d.topIssues.length === 0 && <span className="muted text-xs">—</span>}
                           {d.topIssues.slice(0, 3).map((is, xi) => (
-                            <span key={xi} className="badge red" title={`${is.responses} إجابة · متوسط ${is.avgRating ?? '—'} · سلبي ${fmtNumber(is.negativeRate, 0)}%`}>
+                            <span key={xi} className="badge red" title={`${is.responses} إجابة · متوسط ${is.avgRating ?? '—'} · سلبي ${fmtNumber(is.negativeRate, 0)}% (${is.negativeCount ?? 0} من ${is.responses})`}>
                               {is.categoryName} <span className="num">×{is.responses}</span>
                             </span>
                           ))}
@@ -261,8 +311,11 @@ export default function Analytics() {
                         <td><span className="row" style={{ gap: 5 }}><span className="dot" style={{ background: c.color || 'var(--brand)' }} /><b>{c.name}</b></span>{c.parentId && <span className="text-xs muted">فرعي</span>}</td>
                         <td className="num">{c.responses}</td>
                         <td className="num">{c.avgRating != null ? fmtNumber(c.avgRating, 2) : '—'}</td>
-                        <td><Badge color={c.negativeRate >= 40 ? 'red' : c.negativeRate >= 20 ? 'amber' : 'green'}>{fmtNumber(c.negativeRate, 1)}%</Badge></td>
-                        <td className="num text-sm">{fmtNumber(c.positiveRate, 1)}%</td>
+                        <td>
+                          <Badge color={c.negativeRate >= 40 ? 'red' : c.negativeRate >= 20 ? 'amber' : 'green'}>{fmtNumber(c.negativeRate, 1)}%</Badge>
+                          <div className="text-xs muted num mt-1">{c.negativeCount ?? 0} من {(c.positiveCount ?? 0) + (c.neutralCount ?? 0) + (c.negativeCount ?? 0)}</div>
+                        </td>
+                        <td className="num text-sm">{fmtNumber(c.positiveRate, 1)}%<div className="text-xs muted">{c.positiveCount ?? 0} إجابة</div></td>
                         <td className="text-xs muted clip" style={{ maxWidth: 130 }}>{c.mostCommonAnswer || '—'}</td>
                         <td className="num">{fmtNumber(c.weightedNegative, 1)}</td>
                       </tr>
@@ -400,6 +453,72 @@ export default function Analytics() {
             </div>
           </div>
 
+          {/* Responses review: one by one or a group together */}
+          {canReview && (
+            <div className="card mb-3">
+              <div className="card-head"><ClipboardList size={17} /> مراجعة الردود
+                <span className="actions">
+                  {formId && (
+                    <select className="select input-sm" style={{ width: 135 }} value={reviewStatus} onChange={e => setReviewStatus(e.target.value)}>
+                      <option value="">كل الحالات</option>
+                      {Object.entries(SESSION_STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                  )}
+                  {reviewSelected.length > 0 && <Badge color="blue">محدد: {reviewSelected.length}</Badge>}
+                </span>
+              </div>
+              <div className="card-body">
+                {!formId ? (
+                  <EmptyState icon={<ClipboardList size={26} />} title="اختر نموذجًا لمراجعة ردوده" text="بعد اختيار النموذج من الفلتر بالأعلى ستظهر هنا كل الردود. يمكنك مراجعة رد واحد أو تحديد مجموعة ردود وعرض إجاباتها معًا." />
+                ) : (
+                  <>
+                    <div className="row-wrap mb-2">
+                      <button className="btn btn-soft btn-sm" disabled={reviewPageItems.length === 0} onClick={toggleAllReviewPage}>
+                        <CheckCircle2 size={14} />{allReviewPageSelected ? 'إلغاء تحديد الصفحة' : 'تحديد كل الصفحة'}
+                      </button>
+                      <button className="btn btn-brand btn-sm" disabled={reviewSelected.length === 0 || reviewLoadingDetail} onClick={() => openReview(reviewSelected)}>
+                        <Eye size={14} />مراجعة الردود المحددة ({reviewSelected.length})
+                      </button>
+                      {reviewSelected.length > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setReviewSelected([])}><XCircle size={14} />مسح التحديد</button>}
+                      <span className="text-xs muted" style={{ marginInlineStart: 'auto' }}>{reviewRows ? `${reviewRows.total} رد` : ''}</span>
+                    </div>
+                    {reviewLoading && !reviewRows ? <SkeletonRows rows={4} /> : (
+                      <div className="table-wrap">
+                        <div className="table-scroll">
+                          <table className="table">
+                            <thead><tr><th style={{ width: 36 }}></th><th>المشارك</th><th>الحالة</th><th>البدء</th><th>الإكمال</th><th>الدرجة</th><th></th></tr></thead>
+                            <tbody>
+                              {reviewPageItems.map(s => (
+                                <tr key={s.id} style={{ cursor: 'pointer' }} onClick={() => toggleReview(s.id)}>
+                                  <td onClick={e => e.stopPropagation()}><input type="checkbox" checked={reviewSelected.includes(s.id)} onChange={() => toggleReview(s.id)} /></td>
+                                  <td className="fw-bold text-sm">{s.isAnonymous ? <span className="row" style={{ gap: 5 }}><Badge color="purple">مجهول</Badge><span className="mono text-xs">{s.anonymousId}</span></span> : (s.participantName || '—')}</td>
+                                  <td><Badge color={SESSION_STATUS_COLOR[s.status]}>{SESSION_STATUS_LABEL[s.status] || s.status}</Badge></td>
+                                  <td className="text-xs muted nowrap">{fmtDateTime(s.startedAt)}</td>
+                                  <td className="num text-xs">{fmtNumber(s.completionPercent, 0)}% ({s.answeredQuestions}/{s.totalQuestions})</td>
+                                  <td className="num text-xs">{s.formType === 'Quiz' && s.percentage != null ? `${fmtNumber(s.percentage, 1)}% (${fmtNumber(s.score ?? 0, 1)}/${fmtNumber(s.maxScore ?? 0, 1)})` : '—'}</td>
+                                  <td onClick={e => e.stopPropagation()}>
+                                    <div className="actions">
+                                      <button className="btn btn-soft btn-sm" onClick={() => openReview([s.id])}><Eye size={14} />مراجعة</button>
+                                      <button className="btn btn-outline btn-sm" title="فتح صفحة الرد الكاملة" onClick={() => navigate(`/sessions/${s.id}`)}><FileText size={14} /></button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                              {reviewPageItems.length === 0 && <tr><td colSpan={7} className="table-empty">لا توجد ردود لهذا النموذج في هذا الفلتر.</td></tr>}
+                            </tbody>
+                          </table>
+                        </div>
+                        {reviewRows && reviewRows.total > reviewRows.pageSize && (
+                          <Pagination page={reviewRows.page} pageSize={reviewRows.pageSize} total={reviewRows.total} onChange={setReviewPage} />
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Cross-company (super admin) */}
           {isSuperAdmin && compare.length > 0 && (
             <div className="card mb-3">
@@ -412,8 +531,8 @@ export default function Analytics() {
                       <tr key={c.companyId}>
                         <td className="fw-bold">{c.companyName}</td><td><Badge color={c.status === 'Active' ? 'green' : 'amber'}>{c.status}</Badge></td>
                         <td className="num">{c.forms}</td><td className="num">{c.sessions}</td><td className="num">{c.completed}</td>
-                        <td className="num">{fmtNumber(c.completionRate, 1)}%</td><td className="num">{c.avgQuizScore != null ? fmtNumber(c.avgQuizScore, 1) + '%' : '—'}</td>
-                        <td className="num">{c.avgSurveyRating != null ? fmtNumber(c.avgSurveyRating, 2) : '—'}</td><td className="num">{fmtNumber(c.negativeRate, 1)}%</td><td className="num">{c.participants}</td>
+                        <td className="num">{fmtNumber(c.completionRate, 1)}% <span className="text-xs muted">({c.completed} من {c.sessions})</span></td><td className="num">{c.avgQuizScore != null ? fmtNumber(c.avgQuizScore, 1) + '%' : '—'}</td>
+                        <td className="num">{c.avgSurveyRating != null ? fmtNumber(c.avgSurveyRating, 2) : '—'}</td><td className="num">{fmtNumber(c.negativeRate, 1)}% <span className="text-xs muted">({c.negativeCount ?? 0} من {c.sentimentTotal ?? 0})</span></td><td className="num">{c.participants}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -431,8 +550,8 @@ export default function Analytics() {
             <div className="kpi-grid">
               <div className="kpi blue"><span className="kpi-label">الردود</span><span className="kpi-value">{catDetail.responses}</span></div>
               <div className="kpi green"><span className="kpi-label">متوسط التقييم</span><span className="kpi-value">{catDetail.avgRating != null ? fmtNumber(catDetail.avgRating, 2) : '—'}</span></div>
-              <div className="kpi red"><span className="kpi-label">نسبة السلبية</span><span className="kpi-value">{fmtNumber(catDetail.negativeRate, 1)}%</span></div>
-              <div className="kpi teal"><span className="kpi-label">نسبة الإيجابية</span><span className="kpi-value">{fmtNumber(catDetail.positiveRate, 1)}%</span></div>
+              <div className="kpi red"><span className="kpi-label">نسبة السلبية</span><span className="kpi-value">{fmtNumber(catDetail.negativeRate, 1)}%</span><span className="kpi-hint">{catDetail.negativeCount ?? 0} إجابة سلبية من {(catDetail.positiveCount ?? 0) + (catDetail.neutralCount ?? 0) + (catDetail.negativeCount ?? 0)} مُقيّمة</span></div>
+              <div className="kpi teal"><span className="kpi-label">نسبة الإيجابية</span><span className="kpi-value">{fmtNumber(catDetail.positiveRate, 1)}%</span><span className="kpi-hint">{catDetail.positiveCount ?? 0} إجابة إيجابية من {(catDetail.positiveCount ?? 0) + (catDetail.neutralCount ?? 0) + (catDetail.negativeCount ?? 0)} مُقيّمة</span></div>
             </div>
             {catDetail.mostCommonAnswer && <div className="text-sm mb-2">الأكثر شيوعًا: <b>{catDetail.mostCommonAnswer}</b> · وزن التأثير السلبي: <b className="num">{fmtNumber(catDetail.weightedNegative, 1)}</b></div>}
             <div className="label mb-1">الاتجاه عبر الفترات</div>
@@ -456,15 +575,70 @@ export default function Analytics() {
             )}
             <div className="label mb-1">المقارنة بين الإدارات</div>
             <div className="table-wrap"><table className="table">
-              <thead><tr><th>الإدارة</th><th>الردود</th><th>متوسط التقييم</th><th>نسبة السلبية</th></tr></thead>
+              <thead><tr><th>الإدارة</th><th>الردود</th><th>متوسط التقييم</th><th>نسبة السلبية</th><th>عدد السلبي</th></tr></thead>
               <tbody>
                 {catDetail.byDepartment.map((d, i) => (
-                  <tr key={i}><td>{d.departmentName}</td><td className="num">{d.responses}</td><td className="num">{d.avgRating != null ? fmtNumber(d.avgRating, 2) : '—'}</td><td><Badge color={d.negativeRate >= 40 ? 'red' : d.negativeRate >= 20 ? 'amber' : 'green'}>{fmtNumber(d.negativeRate, 1)}%</Badge></td></tr>
+                  <tr key={i}><td>{d.departmentName}</td><td className="num">{d.responses}</td><td className="num">{d.avgRating != null ? fmtNumber(d.avgRating, 2) : '—'}</td><td><Badge color={d.negativeRate >= 40 ? 'red' : d.negativeRate >= 20 ? 'amber' : 'green'}>{fmtNumber(d.negativeRate, 1)}%</Badge></td><td className="num">{d.negativeCount ?? 0} من {(d.positiveCount ?? 0) + (d.neutralCount ?? 0) + (d.negativeCount ?? 0)}</td></tr>
                 ))}
-                {catDetail.byDepartment.length === 0 && <tr><td colSpan={4} className="table-empty">لا توجد بيانات.</td></tr>}
+                {catDetail.byDepartment.length === 0 && <tr><td colSpan={5} className="table-empty">لا توجد بيانات.</td></tr>}
               </tbody>
             </table></div>
           </>
+        )}
+      </Modal>
+
+      {/* Responses review modal: one response or a group side by side */}
+      <Modal open={reviewOpen} title={`مراجعة ${reviewCount} رد`} icon={<ClipboardList size={18} />} onClose={() => setReviewOpen(false)} size="wide">
+        {reviewLoadingDetail ? <SkeletonRows rows={6} /> : reviewError ? <Alert kind="error">{reviewError}</Alert> : reviewDetails.length === 0 ? <EmptyState title="لا توجد ردود للعرض" /> : (
+          <div className="col" style={{ gap: 14, maxHeight: '70vh', overflowY: 'auto' }}>
+            {reviewDetails.map((r, idx) => (
+              <div key={r.id} className="card" style={{ boxShadow: 'none' }}>
+                <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+                  <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                    <b>{idx + 1}. {r.isAnonymous ? `مجهول (${r.anonymousId || '—'})` : (r.participant?.fullName || '—')}</b>
+                    <Badge color={SESSION_STATUS_COLOR[r.status]}>{SESSION_STATUS_LABEL[r.status] || r.status}</Badge>
+                  </span>
+                  <span className="actions">
+                    <span className="text-xs muted num">{fmtDateTime(r.submittedAt || r.startedAt)}</span>
+                    <button className="btn btn-soft btn-sm" onClick={() => { setReviewOpen(false); navigate(`/sessions/${r.id}`); }}><Eye size={14} />فتح الصفحة الكاملة</button>
+                  </span>
+                </div>
+                <div className="card-body">
+                  <div className="text-xs muted mb-2">
+                    النموذج: {r.formTitle} · {r.formType === 'Quiz' ? 'اختبار' : 'استبيان'} · الإصدار v{r.formVersionNumber}
+                    {r.departmentName ? ` · الإدارة: ${r.departmentName}` : ''}
+                    {r.participant?.employeeId ? ` · الرقم الوظيفي: ${r.participant.employeeId}` : ''}
+                    {' '}· الإجابات: {r.answers.filter(a => a.isAnswered).length} من {r.totalQuestions}
+                    {r.percentage != null ? ` · الدرجة: ${fmtNumber(r.percentage, 1)}%` : ''}
+                    {r.durationSeconds != null ? ` · المدة: ${fmtDuration(r.durationSeconds)}` : ''}
+                  </div>
+                  <div className="table-wrap">
+                    <div className="table-scroll">
+                      <table className="table">
+                        <thead><tr><th style={{ width: 34 }}>#</th><th>السؤال</th><th>الإجابة</th>{r.formType === 'Quiz' && <th>النتيجة</th>}</tr></thead>
+                        <tbody>
+                          {r.answers.map(a => (
+                            <tr key={a.formQuestionId}>
+                              <td className="num text-xs muted">{a.order}</td>
+                              <td className="text-sm" style={{ maxWidth: 340 }}>{a.questionTitle}</td>
+                              <td className="fw-bold text-sm" style={{ whiteSpace: 'pre-wrap' }}>{a.isAnswered ? (a.displayValue || '—') : <span className="muted fw-normal">لم يجب</span>}</td>
+                              {r.formType === 'Quiz' && (
+                                <td>
+                                  {a.isAnswered ? (a.isCorrect ? <Badge color="green">صحيحة</Badge> : <Badge color="red">خاطئة</Badge>) : <span className="muted">—</span>}
+                                  {a.isAnswered && a.score != null && <span className="text-xs muted num"> {fmtNumber(a.score, 1)}/{fmtNumber(a.maxScore ?? 0, 1)}</span>}
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                          {r.answers.length === 0 && <tr><td colSpan={r.formType === 'Quiz' ? 4 : 3} className="table-empty">لا توجد أسئلة في هذا الرد.</td></tr>}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </Modal>
     </>

@@ -268,7 +268,7 @@ public class AnalyticsService
             finished > 0 ? Math.Round((double)completed / finished * 100, 1) : 0,
             finished > 0 ? Math.Round((double)abandoned / finished * 100, 1) : 0,
             durations.Count > 0 ? Math.Round(durations.Average(), 1) : 0,
-            quizScores.Count > 0 ? Math.Round(quizScores.Average(), 1) : (double?)null, days, byType);
+            quizScores.Count > 0 ? Math.Round(quizScores.Average(), 1) : (double?)null, days, byType, finished, abandoned, expired);
     }
 
     // ─────────────────────── Departments ───────────────────────
@@ -317,13 +317,16 @@ public class AnalyticsService
             {
                 var cat = facts.Categories[kv.Key];
                 return new IssueStatDto(cat.Name, kv.Value.Responses, kv.Value.AvgRating, kv.Value.NegativeRate,
-                    Math.Round(kv.Value.Negative * (double)cat.Weight, 1));
+                    Math.Round(kv.Value.Negative * (double)cat.Weight, 1), kv.Value.Negative);
             }).ToArray();
+            var posCount = sentimentTotal > 0 ? surveyPos : total.Positive;
+            var neuCount = sentimentTotal > 0 ? surveyNeu : total.Neutral;
+            var negCount = sentimentTotal > 0 ? surveyNeg : total.Negative;
 
             result.Add(new DepartmentAnalyticsDto(dep.Id, dep.Name,
                 await _db.Participants.AsNoTracking().CountAsync(p => p.DepartmentId == dep.Id),
                 sessions.Count, sessions.Count(s => s.Status == SessionStatus.Submitted),
-                quizAvg, surveyAvg, negRate, posRate, total.Negative, issues));
+                quizAvg, surveyAvg, negRate, posRate, total.Negative, issues, posCount, neuCount, negCount));
         }
         return result.OrderByDescending(d => d.Sessions).ToArray();
     }
@@ -383,9 +386,10 @@ public class AnalyticsService
                 .Select(x => new TrendPointDto(x.month.ToString("yyyy-MM"), x.m.Responses, x.m.AvgRating, x.m.NegativeRate, x.m.Negative, Math.Round(x.m.Negative * (double)cat.Weight, 1))).ToArray();
             var byDept = (deptMetrics.TryGetValue(cat.Id, out var dm) ? dm : new())
                 .OrderByDescending(kv => kv.Value.Responses).Take(10)
-                .Select(kv => new DepartmentCategoryDto(depNames.GetValueOrDefault(kv.Key, "غير محدد"), kv.Value.Responses, kv.Value.AvgRating, kv.Value.NegativeRate)).ToArray();
+                .Select(kv => new DepartmentCategoryDto(depNames.GetValueOrDefault(kv.Key, "غير محدد"), kv.Value.Responses, kv.Value.AvgRating, kv.Value.NegativeRate,
+                    kv.Value.Positive, kv.Value.Neutral, kv.Value.Negative)).ToArray();
             list.Add(new CategoryAnalyticsDto(cat.Id, cat.Name, cat.ParentId, cat.Color, m.Responses, m.AvgRating, m.NegativeRate, m.PositiveRate,
-                mostCommon, Math.Round(m.Negative * (double)cat.Weight, 1), trendPoints, byDept));
+                mostCommon, Math.Round(m.Negative * (double)cat.Weight, 1), trendPoints, byDept, m.Positive, m.Neutral, m.Negative));
         }
         return list.OrderByDescending(c => c.WeightedNegative).ThenByDescending(c => c.Responses).ToArray();
     }

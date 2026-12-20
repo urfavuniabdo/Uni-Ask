@@ -48,6 +48,7 @@ export interface PlatformStats {
 export interface CompanyComparison {
   companyId: string; companyName: string; status: string; forms: number; sessions: number; completed: number;
   completionRate: number; avgQuizScore?: number | null; avgSurveyRating?: number | null; negativeRate: number; participants: number;
+  negativeCount?: number; sentimentTotal?: number;
 }
 
 // ── Taxonomy ──
@@ -236,17 +237,20 @@ export interface OverviewDto {
   activeSessions: number; completionRate: number; abandonmentRate: number; avgCompletionSeconds: number; avgQuizScore?: number | null;
   participationByDay: { date: string; started: number; completed: number }[];
   byType: { type: string; forms: number; sessions: number; completed: number }[];
+  finishedSessions?: number; abandonedSessions?: number; expiredSessions?: number;
 }
-export interface IssueStat { categoryName: string; responses: number; avgRating?: number | null; negativeRate: number; weightedImpact: number; }
+export interface IssueStat { categoryName: string; responses: number; avgRating?: number | null; negativeRate: number; weightedImpact: number; negativeCount?: number; }
 export interface DepartmentAnalytics {
   departmentId?: string | null; departmentName: string; participants: number; sessions: number; completed: number;
   avgQuizScore?: number | null; avgSurveyRating?: number | null; negativeRate: number; positiveRate: number; flaggedAnswers: number; topIssues: IssueStat[];
+  positiveCount?: number; neutralCount?: number; negativeCount?: number;
 }
 export interface TrendPoint { period: string; responses: number; avgRating?: number | null; negativeRate: number; negativeCount: number; weightedNegative: number; }
 export interface CategoryAnalytics {
   categoryId: string; name: string; parentId?: string | null; color: string; responses: number; avgRating?: number | null;
   negativeRate: number; positiveRate: number; mostCommonAnswer?: string | null; weightedNegative: number; trend: TrendPoint[];
-  byDepartment: { departmentName: string; responses: number; avgRating?: number | null; negativeRate: number }[];
+  byDepartment: { departmentName: string; responses: number; avgRating?: number | null; negativeRate: number; positiveCount?: number; neutralCount?: number; negativeCount?: number }[];
+  positiveCount?: number; neutralCount?: number; negativeCount?: number;
 }
 export interface QuestionAnalytics {
   formQuestionId: string; title: string; type: QuestionType; views: number; totalAnswers: number; answerChanges: number;

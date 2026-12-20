@@ -170,7 +170,7 @@ public class CompanyService
             list.Add(new CompanyComparisonDto(c.Id, c.Name, c.Status.ToString(), forms, sessions.Count, completed,
                 sessions.Count > 0 ? Math.Round((double)completed / sessions.Count * 100, 1) : 0,
                 quizAvg, surveyAvg, totalSent > 0 ? Math.Round((double)neg / totalSent * 100, 1) : 0,
-                await _db.Participants.IgnoreQueryFilters().CountAsync(p => p.CompanyId == c.Id && !p.IsDeleted)));
+                await _db.Participants.IgnoreQueryFilters().CountAsync(p => p.CompanyId == c.Id && !p.IsDeleted), neg, totalSent));
         }
         return list.ToArray();
     }

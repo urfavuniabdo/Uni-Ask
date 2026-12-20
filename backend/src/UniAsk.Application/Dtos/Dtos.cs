@@ -159,16 +159,20 @@ public record LiveActivityDto(Guid SessionId, string FormTitle, string Participa
 // ───────────────────────── Analytics ─────────────────────────
 public record AnalyticsFilter(string? FormId, string? FormType, DateTime? From, DateTime? To, string? DepartmentId, string? CategoryId, string? Anonymous, string? Status);
 public record OverviewDto(int TotalForms, int PublishedForms, int TotalParticipants, int TotalSessions, int CompletedSessions, int ActiveSessions,
-    double CompletionRate, double AbandonmentRate, double AvgCompletionSeconds, double? AvgQuizScore, ParticipationPointDto[] ParticipationByDay, FormTypeStatDto[] ByType);
+    double CompletionRate, double AbandonmentRate, double AvgCompletionSeconds, double? AvgQuizScore, ParticipationPointDto[] ParticipationByDay, FormTypeStatDto[] ByType,
+    int FinishedSessions = 0, int AbandonedSessions = 0, int ExpiredSessions = 0);
 public record ParticipationPointDto(string Date, int Started, int Completed);
 public record FormTypeStatDto(string Type, int Forms, int Sessions, int Completed);
 public record DepartmentAnalyticsDto(Guid? DepartmentId, string DepartmentName, int Participants, int Sessions, int Completed, double? AvgQuizScore, double? AvgSurveyRating,
-    double NegativeRate, double PositiveRate, int FlaggedAnswers, IssueStatDto[] TopIssues);
-public record IssueStatDto(string CategoryName, int Responses, double? AvgRating, double NegativeRate, double WeightedImpact);
+    double NegativeRate, double PositiveRate, int FlaggedAnswers, IssueStatDto[] TopIssues,
+    int PositiveCount = 0, int NeutralCount = 0, int NegativeCount = 0);
+public record IssueStatDto(string CategoryName, int Responses, double? AvgRating, double NegativeRate, double WeightedImpact, int NegativeCount = 0);
 public record TrendPointDto(string Period, int Responses, double? AvgRating, double NegativeRate, int NegativeCount, double WeightedNegative);
 public record CategoryAnalyticsDto(Guid CategoryId, string Name, Guid? ParentId, string Color, int Responses, double? AvgRating, double NegativeRate, double PositiveRate,
-    string? MostCommonAnswer, double WeightedNegative, TrendPointDto[] Trend, DepartmentCategoryDto[] ByDepartment);
-public record DepartmentCategoryDto(string DepartmentName, int Responses, double? AvgRating, double NegativeRate);
+    string? MostCommonAnswer, double WeightedNegative, TrendPointDto[] Trend, DepartmentCategoryDto[] ByDepartment,
+    int PositiveCount = 0, int NeutralCount = 0, int NegativeCount = 0);
+public record DepartmentCategoryDto(string DepartmentName, int Responses, double? AvgRating, double NegativeRate,
+    int PositiveCount = 0, int NeutralCount = 0, int NegativeCount = 0);
 public record QuestionAnalyticsDto(Guid FormQuestionId, string Title, string Type, int Views, int TotalAnswers, int AnswerChanges, double? AvgResponseSeconds,
     int AbandonedAfterView, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected, DepartmentQuestionDto[] ByDepartment, string FormTitle, MatrixRowStatsDto[]? Rows);
 public record DistributionItemDto(string Label, int Count, double Percent);
@@ -176,7 +180,7 @@ public record DistributionItemDto(string Label, int Count, double Percent);
 public record MatrixRowStatsDto(string Label, DistributionItemDto[] Distribution, string? MostSelected, string? LeastSelected);
 public record DepartmentQuestionDto(string DepartmentName, int Answers, double? AvgNumeric, Dictionary<string, int> OptionCounts);
 public record CompanyComparisonDto(Guid CompanyId, string CompanyName, string Status, int Forms, int Sessions, int Completed, double CompletionRate,
-    double? AvgQuizScore, double? AvgSurveyRating, double NegativeRate, int Participants);
+    double? AvgQuizScore, double? AvgSurveyRating, double NegativeRate, int Participants, int NegativeCount = 0, int SentimentTotal = 0);
 public record EmergingIssueDto(string CategoryName, int RecentNegative, int PreviousNegative, double GrowthPercent, double WeightedImpact);
 
 // ───────────────────────── AI Import ─────────────────────────
