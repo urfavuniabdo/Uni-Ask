@@ -1,7 +1,7 @@
 # Shared entry point for the server (WSL port 8080, exposed by the Windows relay on port 80).
 # UniAsk is served on its own hostnames; everything else goes to Chatwoot on WSL port 3000.
 
-http://uniask.100.96.232.29.nip.io, http://uniask.100.96.232.29.sslip.io {
+http://uniask.100.96.232.29.nip.io, http://uniask.100.96.232.29.sslip.io, http://win-blsphqoopds.tail7400a1.ts.net, http://uniask.tail7400a1.ts.net {
 	reverse_proxy app:8080
 }
 
